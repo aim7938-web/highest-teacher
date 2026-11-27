@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>하이스트 새 서버 속도 시험</title>
+<style>
+  body { margin: 0; background: #F5F9F9; color: #27302F; font: 16px/1.5 system-ui, sans-serif; }
+  header { background: #1E5450; color: #fff; padding: 14px 16px; font-weight: 700; }
+  main { max-width: 540px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border: 1px solid #DCE6E4; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  input { font-size: 16px; padding: 10px; border: 1px solid #DCE6E4; border-radius: 8px; width: 100%; box-sizing: border-box; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #2C7A75; color: #fff; font-size: 16px; margin-top: 10px; }
+  button:disabled { opacity: .5; }
+  .sub { color: #68736F; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 6px 4px; border-bottom: 1px solid #DCE6E4; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .err { color: #D71920; }
+  .big { font-size: 22px; font-weight: 700; color: #1E5450; }
+</style>
+<script src="bridge.js"></script>
+</head>
+<body>
+<header>하이스트 · 새 서버 속도 시험</header>
+<main>
+  <div class="card" id="loginCard">
+    <div>접속코드를 넣어 주세요 <span class="sub">(지금 쓰시는 선생님 앱 접속코드와 같습니다)</span></div>
+    <input id="code" type="password" autocomplete="off" inputmode="text">
+    <button id="loginBtn">들어가기</button>
+    <div id="loginMsg" class="sub"></div>
+  </div>
+
+  <div class="card" id="testCard" hidden>
+    <div><b id="who"></b> 님으로 들어왔습니다.</div>
+    <button id="runBtn">속도 재기</button>
+    <div class="sub">세 가지를 차례로 잽니다 — 서버 깨우기 / 접속 확인 3번 / 자료 전부 받기.</div>
+    <div id="out"></div>
+  </div>
+
+  <div class="card sub">
+    이 화면은 시험용입니다. 지금 쓰시는 앱과 자료에는 아무 영향이 없습니다(읽기만 합니다).<br>
+    비교: 지금 앱은 서버에 한 번 물을 때마다 1~4초가 걸립니다(2026-11-27 구글 실행 기록).
+  </div>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var TOKEN = sessionStorage.getItem('next_token') || '';
+
+// google.script.run을 기다릴 수 있게 (지금 앱의 server()와 같은 모양)
+function server(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (ok, bad) {
+    google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn].apply(null, args);
+  });
+}
+function timed(fn) {
+  var args = Array.prototype.slice.call(arguments);
+  var t0 = performance.now();
+  return server.apply(null, args).then(function (v) {
+    return { v: v, ms: Math.round(performance.now() - t0), serverMs: HIGHEST_LAST.serverMs, bytes: HIGHEST_LAST.bytes };
+  });
+}
+function showTest(name) {
+  $('loginCard').hidden = true; $('testCard').hidden = false; $('who').textContent = name;
+}
+function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.round(n / 1024) + 'KB'; }
+
+$('loginBtn').onclick = function () {
+  $('loginBtn').disabled = true; $('loginMsg').textContent = '확인 중…';
+  timed('login', $('code').value).then(function (r) {
+    TOKEN = r.v.token; sessionStorage.setItem('next_token', TOKEN);
+    $('code').value = '';
+    showTest(r.v.이름 + ' (' + r.v.역할 + ')');
+  }).catch(function (e) {
+    $('loginMsg').innerHTML = '<span class="err">' + e.message + '</span>';
+  }).then(function () { $('loginBtn').disabled = false; });
+};
+$('code').onkeydown = function (e) { if (e.key === 'Enter') $('loginBtn').click(); };
+
+$('runBtn').onclick = function () {
+  var rows = [], btn = $('runBtn');
+  btn.disabled = true; $('out').innerHTML = '<p class="sub">재는 중…</p>';
+  function line(name, r) {
+    rows.push('<tr><td>' + name + '</td><td class="n"><b>' + (r.ms / 1000).toFixed(2) + '초</b></td><td class="n sub">서버 ' +
+      r.serverMs + 'ms · ' + kb(r.bytes) + '</td></tr>');
+    $('out').innerHTML = '<table>' + rows.join('') + '</table>';
+  }
+  timed('ping').then(function (r) { line('서버 깨우기', r); return timed('resume', TOKEN); })
+    .then(function (r) { line('접속 확인 1', r); return timed('resume', TOKEN); })
+    .then(function (r) { line('접속 확인 2', r); return timed('resume', TOKEN); })
+    .then(function (r) { line('접속 확인 3', r); return timed('speedTest', TOKEN); })
+    .then(function (r) {
+      line('자료 전부 받기', r);
+      var n = 0; Object.keys(r.v.줄).forEach(function (k) { n += r.v.줄[k]; });
+      $('out').insertAdjacentHTML('beforeend', '<p>자료 ' + n.toLocaleString() + '줄을 <span class="big">' +
+        (r.ms / 1000).toFixed(1) + '초</span>에 받았습니다.</p>');
+    })
+    .catch(function (e) {
+      $('out').insertAdjacentHTML('beforeend', '<p class="err">' + e.message + '</p>');
+      if (/접속/.test(e.message)) { sessionStorage.removeItem('next_token'); }
+    })
+    .then(function () { btn.disabled = false; });
+};
+
+if (TOKEN) server('resume', TOKEN).then(function (me) { showTest(me.이름 + ' (' + me.역할 + ')'); }).catch(function () {});
+</script>
+</body>
+</html>
