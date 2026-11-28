@@ -2,7 +2,9 @@
 // 화면 코드는 그대로 두고, 이 파일을 화면보다 먼저 읽히기만 하면 된다.
 // 지원하는 모양: google.script.run.withSuccessHandler(f).withFailureHandler(g).함수(인자...)
 (function () {
-  var API = 'https://bqdazkvxecfpwecquznb.supabase.co/functions/v1/highest';
+  // 어느 서버로 보낼지는 <script src="bridge.js" data-api="…">에 적는다 (선생님 highest / 학부모 highest-parent)
+  var me = document.currentScript;
+  var API = (me && me.getAttribute('data-api')) || 'https://bqdazkvxecfpwecquznb.supabase.co/functions/v1/highest';
   // 마지막 부름의 걸린 시간 (시험 화면이 보여 준다)
   window.HIGHEST_LAST = { fn: '', ms: 0, serverMs: 0, bytes: 0 };
 
