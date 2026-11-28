@@ -30,7 +30,7 @@
 <div id="bar"><div class="tx"></div><button class="go" hidden></button><button class="x" aria-label="닫기">×</button></div>
 <script>
   // 선생님 앱 정식 배포 주소 — teacher/올리기.bat의 배포 ID와 같아야 함
-  var APP = 'https://script.google.com/macros/s/AKfycbyU84AgX71acMWlliBptTDTMLBL93zVXmxojAqdXLYbd6pBTQ7gQm_T20flA97zy9Ex/exec';
+  var APP = 'app/';
 
   // 알림(FCM) 설정 — 파이어베이스 프로젝트에서 받아 적는다.
   // appId가 비어 있으면 알림 기능은 조용히 꺼진다(겉 페이지는 그대로 쓸 수 있음). 공개돼도 되는 값.
@@ -53,7 +53,7 @@
   // 로그인 정보는 이쪽으로 오지 않음. 앱이 자기 로그인으로 등록함(pushSubscribe).
   var FCM = '', peer = null, peerOrigin = '';
   window.addEventListener('message', function (e) {
-    if (!/^https:\/\/[\w.-]+\.googleusercontent\.com$/.test(e.origin)) return;
+    if (e.origin !== location.origin) return;
     if (!e.data || e.data.highest !== 'need-fcm') return;
     peer = e.source; peerOrigin = e.origin;
     give();
