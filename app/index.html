@@ -3813,9 +3813,38 @@ function renderProgClass() {
             : `${book ? `<span class="prog-one"><span class="u-book">${esc(book)}</span></span>` : ''}<span class="st-state">진도 기록 없음</span>`}</li>`;
         }).join('')}</ul>`;
     };
+    // 교시(교재 줄)마다 한 덩어리씩, 시작 시간 순 (2026-12-09 원장님: 초4 HIGHER-B에 채진병만 나오고
+    // 윤용태 교시가 안 보였다 — 반 기본이 정규라 다원화 줄을 건너뛰었다. 모든 반이 같다)
+    // 반 공통 교재 줄 = 교재 / 단원, 다원화 줄 = 그 아래 학생마다 진도, 진도다름 줄 = 교재 / 단원 + 학생마다 단원
+    const lineRows = (DATA.반교재 || []).filter(r => r.반ID === c.반ID && !String(r.학생ID || '').trim()
+        && !isSoloRow(r) && !isDailyRow(r.교재) && (String(r.교재 || '').trim() || isSoloLine(c, r)))
+      .sort((a, b) => startMin(a.시작시간 || c.시간) - startMin(b.시작시간 || c.시간));
+    const badgesOf = (r, p) => `<div class="badges">${r.강사 ? `<span class="badge">${esc(r.강사)} 선생님</span>` : ''}${
+      r.시작시간 ? `<span class="badge">${esc(r.시작시간)}</span>` : ''}${
+      p === undefined ? '' : p ? `<span class="badge">${shortDate(p.날짜)} 수업</span>` : '<span class="badge off">진도 기록 없음</span>'}</div>`;
+    const unitList = book => `<ul class="score-list">${studentsOf(c).map(s => {
+        const p = [...SAVED, ...DATA.수업기록]
+          .filter(r => r.학생ID === s.학생ID && r.반ID === c.반ID && r.날짜 < tomorrow && r.단원 && sameBook(r.교재, book))
+          .sort((a, b) => String(b.날짜).localeCompare(String(a.날짜)))[0];
+        return `<li><span class="score-name">${esc(s.이름)}</span>${p
+          ? `<span class="prog-one">${esc(p.단원)}</span><span class="st-state">${shortDate(p.날짜)}</span>`
+          : '<span class="st-state">진도 기록 없음</span>'}</li>`;
+      }).join('')}</ul>`;
+    const lineBlock = r => {
+      if (isSoloLine(c, r)) {
+        return `<li><div class="unit-name"><span class="u-book">학생별 교재</span><small class="muted-text"> 다원화 · 학생마다 진도</small></div>
+          ${badgesOf(r)}${lineBody(r).replace(/^\s*<div class="stu-book-head">[\s\S]*?<\/div>/, '')}</li>`;
+      }
+      const p = lastProgressOfBook(c, r.교재, tomorrow);
+      const unitWay = wayKind(c, r.진도방식 || bookWayOf(c)) === 'unit';
+      return `<li>
+        <div class="unit-name"><span class="u-book">${esc(r.교재)}</span>${p && !unitWay ? `<span class="u-slash">/</span>${esc(p.단원)}` : ''}</div>
+        ${badgesOf(r, p)}${unitWay ? unitList(r.교재) : ''}
+      </li>`;
+    };
     // 교시가 하나뿐인 다원화 반(초2 웜업 개별진도)도 같은 모양으로 — 학생마다 정해 둔 교재 기준 (2026-11-21 원장님)
-    const body = ind && lines.length
-      ? lines.map(lineBody).join('')
+    const body = lineRows.length
+      ? `<ul class="prog-books">${lineRows.map(lineBlock).join('')}</ul>`
       : ind
       ? `<ul class="score-list">${studentsOf(c).map(s => {
           const p = lastStudentProgress(s, tomorrow, c);   // 이 반 것만
