@@ -2121,7 +2121,8 @@ function allTerms() {
 // 고를 수 있는 교재 목록. 초등은 **우리 라인 교재를 앞에 두고 다른 라인 것도 뒤에 붙인다**
 // (2026-10-21 원장님: "core반이지만 6-2 기+응을 찾아볼 수 있게"). 다음 교재 예상은
 // 그대로 CURRICULUM.초등[라인] 차례를 따르므로 영향이 없다.
-const ELEM_ALL = [...new Set([...CURRICULUM.초등.CORE, ...ELEM_MAIN])];
+// 최상위S: 초등 모든 학기에 고를 수 있게만 넣는다 (2026-12-09 원장님). 다음 교재 예상 차례에는 끼지 않는다
+const ELEM_ALL = [...new Set([...CURRICULUM.초등.CORE, ...ELEM_MAIN, '최상위S'])];
 function bookNames(term, 라인) {
   if (HS_ALL.includes(String(term).trim())) return CURRICULUM.고등;
   if (String(term).startsWith('중')) return CURRICULUM.중등;
