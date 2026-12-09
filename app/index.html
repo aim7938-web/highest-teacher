@@ -2486,7 +2486,9 @@ function fillDraft(c, d, saved, siblings) {
     }
     if (!d.extra[s.학생ID]) d.extra[s.학생ID] = { 태그: [], 관찰: false };
   });
-  d.way = wayOfBook(c, myBookName(c));
+  // 내가 맡은 줄이 교재 칸이 빈 다원화 줄이면 반 기본값과 상관없이 다원화로 연다
+  // (2026-12-09: 초4 HIGHER-B는 반 기본 진도 방식이 비어 있어 정규로 열렸다)
+  d.way = mySoloLine(c) ? 'solo' : wayOfBook(c, myBookName(c));
   d.individual = d.way === 'solo';   // 교재까지 학생마다인 반
   // 학생마다 단원·메모를 적는다. 저장한 기록이 있으면 그대로, 없으면 지난 진도에 이어서 미리 채움
   d.prog = d.prog || {};
@@ -2738,8 +2740,10 @@ function progressBlock(s, a, d) {
   // 그 학생에게 정해 둔 다음 교재 → 없으면 그 학생 교재로 예상 (2026-10-23: 개별 교재 학생은 예상이 안 떴다)
   // 학생별 교재 줄이 없는 반은 예전처럼 그 교재 줄에 정해 둔 것
   const sr = studentBookRow(c, s);
+  // 다음 교재부터 반 전체 정규진도면 학생 줄에는 다음 교재를 두지 않는다 (맨 위에서 반 전체로 시작)
+  const allNext = !!regularNextLine(c);
   const setNext = String((sr || {}).다음교재 || '').trim();
-  const next = sr ? (setNext || suggestNextBook(c, sr.교재)) : String((myBookRow(c) || {}).다음교재 || '').trim();
+  const next = allNext ? '' : sr ? (setNext || suggestNextBook(c, sr.교재)) : String((myBookRow(c) || {}).다음교재 || '').trim();
   const guess = sr && next && !setNext;
   const startBtn = sr && next && canStartNext(c, sr)
     ? `<button type="button" class="btn small primary st-next-btn" data-start-next="${esc(sr.순서)}" data-next-book="${esc(next)}" data-sid="${esc(s.학생ID)}">다음 교재 시작</button>` : '';
@@ -2749,7 +2753,7 @@ function progressBlock(s, a, d) {
       <span class="st-book">${book ? esc(book) : '<span class="no-book-tag">교재 미입력</span>'}${
         book && unit && d.단원 ? ` · ${esc(d.단원)}` : ''}</span>
       ${next ? `<span class="next-tag">다음 ${esc(next)}</span>${guess ? '<small class="muted-text">예상</small>' : ''}` : ''}
-      ${sr ? nextPickHtml(c, sr) : ''}
+      ${sr && !allNext ? nextPickHtml(c, sr) : ''}
       ${startBtn}
       ${hw ? `<span class="grow"></span>${hw}` : ''}
     </div>
@@ -2934,6 +2938,14 @@ function giveCard(c, students) {
   </section>`).join('');
 }
 
+// 내가 맡은 다원화 교시 줄 (교재 칸이 비고 학생마다 아래에서 고르는 줄)
+function mySoloLine(c) {
+  const me = state.teacher || (ME && ME.이름) || '';
+  return (DATA.반교재 || []).find(r => r.반ID === c.반ID && String(r.강사 || '').trim() === me
+    && !String(r.교재 || '').trim() && isSoloLine(c, r));
+}
+// 그 다원화 줄에 다음 교재를 정해 두었으면: 다음 교재부터 반 전체가 정규진도로 넘어간다 (2026-12-09 원장님, 초4 HIGHER-B)
+const regularNextLine = c => { const l = mySoloLine(c); return l && String(l.다음교재 || '').trim() ? l : null; };
 // 그 교재의 반 공통 교재 줄 (학생별 줄은 뺀다)
 const bookLineOf = (c, book) => classBooks(c).find(r => sameBook(r.교재, book) && !String(r.학생ID || '').trim());
 // 다음 교재 시작은 교재설정 쓰기가 있거나, 수업기록 쓰기 + 그 줄 담당·반 담임일 때 (서버 startNextBook과 같은 기준)
@@ -3018,7 +3030,19 @@ function progTopCard(c, d) {
   // 내가 맡은 교시에 정해 둔 부교재 (있으면 배지로 함께 보여 준다)
   const subBook = String((myBookRow(c) || {}).부교재 || '').trim();
   const subBadge = subBook ? `<span class="badge">부교재 ${esc(subBook)}</span>` : '';
-  if (d.individual) return wrap('<div class="unit-name">무학년제 수업</div><div class="badges"><span class="badge">학생마다 진도를 따로 적습니다</span>' + subBadge + '</div>');
+  if (d.individual) {
+    // 다음 교재부터 반 전체 정규진도 (원장님이 교재 설정 다원화 줄에 정해 둠)
+    const rl = regularNextLine(c);
+    const nb = rl ? String(rl.다음교재).trim() : '';
+    const o = nb ? openOrder(c.반ID, nb) : null;
+    const nextHtml = rl ? `<div class="next-book"><span>다음 교재</span><strong>${esc(nb)}</strong><small>반 전체 정규진도로</small>
+        ${o ? `<span class="order-state">${esc(o.상태)}${o.상태 === ORDER_NEW ? '' : ` · ${shortDate(o.주문일 || o.신청일)}`}</span>${
+          o.상태 === ORDER_NEW ? `<button type="button" class="btn small" data-order-cancel="${esc(o.주문ID)}">신청 취소</button>` : ''}`
+        : `<button type="button" class="btn small" data-order-book="${esc(nb)}">교재 주문 신청</button>`}
+        ${canStartNext(c, rl) ? `<button type="button" class="btn small primary" data-start-next="${esc(rl.순서)}" data-next-book="${esc(nb)}">다음 교재 시작</button>` : ''}</div>` : '';
+    return wrap(`<div class="prog-line"><div class="unit-name">${rl ? '다원화 수업' : '무학년제 수업'}</div>${nextHtml}</div>`
+      + '<div class="badges"><span class="badge">학생마다 진도를 따로 적습니다</span>' + subBadge + '</div>');
+  }
   if (d.noProgress) return wrap(`<div class="unit-name">오늘은 진도 없음</div><div class="badges"><span class="badge">${esc(d.메모 || '테스트·보강 등')}</span></div>`);
   const next = nextBookOfBook(c, d.교재);
   const line = bookLineOf(c, d.교재);
@@ -6337,8 +6361,10 @@ function bookView(c, r) {
   if (isSoloLine(c, r) && !String(r.교재 || '').trim()) {
     const who = [String(r.강사 || '').trim(), String(r.시작시간 || '').split('-')[0].trim()].filter(Boolean).join(' · ');
     const sub2 = String(r.부교재 || '').trim();
+    const next2 = String(r.다음교재 || '').trim();   // 다음 교재부터 반 전체 정규진도 (2026-12-09 원장님)
     return `<li class="book-view"><span class="bv-who">${esc(who || '교시 미정')}</span>
-      <span class="bv-book">학생별 교재<span class="st-state"> · 아래에서 학생마다 고릅니다</span></span>
+      <span class="bv-book">학생별 교재<span class="st-state"> · 아래에서 학생마다 고릅니다</span>${
+        next2 ? ` <span class="next-tag">다음 ${esc(next2)}</span><span class="st-state"> 반 전체 정규진도로</span>` : ''}</span>
       ${sub2 ? `<span class="bv-sub">부교재 ${esc(sub2)}</span>` : ''}</li>`;
   }
   const solo = isSoloRow(r);
@@ -6434,6 +6460,12 @@ function bookRow(c, r, i, groups, teachers) {
       </label>` : `<div class="field"><span>다음 교재</span>
         <div class="st-state">${r.다음교재 ? `<span class="next-tag">다음 ${esc(r.다음교재)}</span>` : '원장님이 정합니다'}</div>
       </div>`}`}
+      ${solo && !daily ? `
+      ${canNextBook() ? `<label class="field"><span>다음 교재 · 반 전체 정규진도로 넘어감 (선택)</span>
+        <select data-bk="다음교재" data-bi="${i}"><option value="">정하지 않음 · 학생마다 다음 교재</option>${bookOptions(groups, String(r.다음교재 || '').trim())}</select>
+      </label>` : r.다음교재 ? `<div class="field"><span>다음 교재</span>
+        <div class="st-state"><span class="next-tag">다음 ${esc(r.다음교재)}</span> 반 전체 정규진도로</div>
+      </div>` : ''}` : ''}
       <label class="field"><span>비고 (선택)</span>
         <input type="text" data-bk="비고" data-bi="${i}" value="${esc(r.비고 || '')}" placeholder="예: 월·금만">
       </label>
@@ -8896,13 +8928,25 @@ $('panel').addEventListener('click', e => {
     const solo = String(row.학생ID || '').trim();
     const kids = solo ? studentsOf(c).filter(s => s.학생ID === solo) : studentsOf(c);
     const who = solo ? `${(kids[0] || {}).이름 || row.학생이름 || ''} 학생` : `반 학생 ${kids.length}명`;
-    if (!confirm(`${c.반이름}${solo ? ` · ${who}` : ''}\n지금 교재 「${row.교재}」를 끝내고\n다음 교재 「${새교재}」를 시작할까요?\n\n교재 설정이 「${새교재}」로 바뀝니다.\n(교재 신청은 다음 창에서 고릅니다)`)) return;
+    // 다원화 줄 → 다음 교재부터 반 전체 정규진도 (서버 startNextBook의 toRegular와 같은 기준)
+    const toRegular = !solo && !String(row.교재 || '').trim() && isSoloLine(c, row);
+    if (!confirm(toRegular
+      ? `${c.반이름}\n학생마다 하던 지금 교재를 끝내고\n반 전체가 「${새교재}」로 정규진도를 시작할까요?\n\n교재 설정이 정규진도 · 「${새교재}」로 바뀌고,\n이 교시 학생별 교재는 지워집니다.\n(교재 신청은 다음 창에서 고릅니다)`
+      : `${c.반이름}${solo ? ` · ${who}` : ''}\n지금 교재 「${row.교재}」를 끝내고\n다음 교재 「${새교재}」를 시작할까요?\n\n교재 설정이 「${새교재}」로 바뀝니다.\n(교재 신청은 다음 창에서 고릅니다)`)) return;
     // 교재 주문은 한 번 더 묻는다 (2026-11-25 원장님: 자동으로 신청·배부가 적히지 않게)
     // 한 학생이면 반 전체 신청을 닫지 않게, 1명분 신청만 이어받는다
     const open0 = openOrder(c.반ID, 새교재);
     const open = open0 && (!solo || Number(open0.인원) === 1) ? open0 : null;
     const go = how => {
     const apply = res => {
+      if (toRegular) {   // 이 교시 학생별 교재 줄을 화면 자료에서도 뺀다
+        const lk = lineKey(c, row);
+        DATA.반교재 = (DATA.반교재 || []).filter(r => !(r.반ID === c.반ID && String(r.학생ID || '').trim()
+          && !isSoloRow(r) && lineKey(c, r) === lk));
+        row.진도방식 = '정규';
+        if (!Object.keys(bookDirtyOf).length) bookDraft = null;   // 고치던 것이 없으면 교재 설정 화면도 새로 만든다
+        clearScan();
+      }
       row.교재 = 새교재; row.다음교재 = '';
       // 서버가 적은 주문·배부를 화면 자료에도 넣는다 (파일로 열면 여기서 만든다)
       const today = ymd(new Date());
