@@ -6267,9 +6267,12 @@ function renderBooks() {
     const rows = draft[c.반ID] || [];
     const editing = !!bookEdit[c.반ID];
     const ind = bookIndividual(c);
-    // 무학년제 반은 학생 줄을 아래 '학생별 교재'에서 따로 다룬다
+    // 무학년제 반은 학생 줄을 아래 '학생별 교재'에서 따로 다룬다.
+    // 반 기본은 정규여도 다원화 줄이 있으면 학생 줄은 그 줄 아래에서만 보여 준다
+    // (2026-12-09 원장님: 초4 HIGHER-B 학생별 교재가 교재 줄로 한 번 더 떠서 중복으로 보였다)
+    const hasSolo = ind || soloLines(c).length > 0;
     const inOrder = rows.map((r, i) => [r, i])
-      .filter(([r]) => !ind || isSoloRow(r) || !String(r.학생ID || '').trim())
+      .filter(([r]) => !hasSolo || isSoloRow(r) || !String(r.학생ID || '').trim())
       .sort(([a], [b]) => startMin(a.시작시간 || c.시간) - startMin(b.시작시간 || c.시간));
     // 데일리 테스트는 늘 세 번째 줄에 둔다 (줄이 적으면 맨 뒤)
     const daily = inOrder.filter(([r]) => isDailyRow(r.교재));
@@ -6285,11 +6288,12 @@ function renderBooks() {
       : `<li class="empty">${ind ? '반 전체가 같이 쓰는 교재(데일리 테스트 등)가 없습니다.'
           : editing ? '교재 줄이 없습니다. 위 "+ 교재 줄 추가"를 누르세요.'
           : '아직 정해 둔 교재가 없습니다. 아래 [교재 설정하기]를 누르세요.'}</li>`;
-    const books = rows.filter(r => !isSoloRow(r) && (String(r.교재 || '').trim() || isSoloLine(c, r))).length;
+    const books = rows.filter(r => !isSoloRow(r) && (!hasSolo || !String(r.학생ID || '').trim())
+      && (String(r.교재 || '').trim() || isSoloLine(c, r))).length;
     const solos = rows.filter(r => isSoloRow(r) && String(r.교재 || '').trim()).length;
     const none = !books && !solos;   // 교재가 한 줄도 없는 반
     // 학생마다 교재를 정하는 반은, 교재를 아직 안 넣은 학생 수를 알려 준다
-    const 빈학생 = ind ? studentsOf(c).filter(st =>
+    const 빈학생 = hasSolo ? studentsOf(c).filter(st =>
       !String((stuBookRow(c.반ID, st.학생ID, false) || {}).교재 || '').trim()) : [];
     return `<details class="card book-card${none || 빈학생.length ? ' no-book' : ''}" data-bookclass="${esc(c.반ID)}"${bookOpen[c.반ID] ? ' open' : ''}>
       <summary>
