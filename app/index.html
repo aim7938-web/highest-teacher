@@ -4757,12 +4757,13 @@ const levelOfTerm = t => {
   if (v.startsWith('고') || HS_ALL.includes(v)) return '고등';
   return '초등';
 };
-// 반마다 체크해 둔 학교급 (기본은 그 반 학교급). 그 브라우저에 기억해 둔다
+// 반마다 체크해 둔 학교급. 그 브라우저에 기억해 둔다
+// 기본은 초등·중등·고등 모두 (2026-12-09 원장님: 선생님들이 모든 교재를 고를 수 있게). 체크를 풀어 줄일 수 있다
 const STORE_BOOK_LEVEL = 'highest_book_level';
 const bookLevel = loadJSON(STORE_BOOK_LEVEL, {});
 function bookLevelOf(c) {
   const v = bookLevel[c.반ID];
-  return Array.isArray(v) && v.length ? v : [c.학교급 === '고등' ? '고등' : c.학교급 === '중등' ? '중등' : '초등'];
+  return Array.isArray(v) && v.length ? v : ['초등', '중등', '고등'];
 }
 
 function bookGroups(c) {
@@ -6448,7 +6449,11 @@ async function saveBooks(onlyId) {
   const draft = bookDraftOf();
   const rows = [];
   const removeKeys = [];
-  const targets = onlyId ? DATA.반.filter(c => c.반ID === onlyId) : DATA.반;
+  // 전체 저장도 고친 반만 쓴다 (2026-12-09 원장님: 초4 HIGHER-B 학생별 교재가 사라졌다 —
+  // 손대지 않은 반까지 지난 화면 값으로 쓰면 그 사이 다른 사람이 넣은 줄을 덮어쓰고 지운다)
+  const targets = onlyId ? DATA.반.filter(c => c.반ID === onlyId) : DATA.반.filter(c => bookDirtyOf[c.반ID]);
+  if (!targets.length) return toast('바뀐 것이 없습니다');
+  const savedIds = new Set(targets.map(c => c.반ID));
   targets.forEach(c => {
     const list = (draft[c.반ID] || []).filter(r => String(r.교재 || '').trim() || isSoloLine(c, r));
     const before = classBooks(c).length;   // 전에 저장돼 있던 줄 수
@@ -6484,7 +6489,7 @@ async function saveBooks(onlyId) {
     await remoteRemoveNow('반교재', ['반ID', '순서'], removeKeys);
     // 다른 화면이 아직 쓰는 반 탭의 '현재교재'는 첫 줄 교재로 맞춰 둔다
     const classRows = [];
-    (onlyId ? DATA.반.filter(c => c.반ID === onlyId) : DATA.반).forEach(c => {
+    targets.forEach(c => {
       const first = rows.find(r => r.반ID === c.반ID);
       const way = c.반ID in bookWay ? bookWay[c.반ID] : String(c.진도방식 || '').trim();
       const book = first ? first.교재 : String(c.현재교재 || '').trim();
@@ -6510,9 +6515,7 @@ async function saveBooks(onlyId) {
   }
   if (btn) { btn.disabled = false; btn.textContent = label; }
   // 한 반만 저장했으면 그 반 줄만 갈아 끼운다 (다른 반의 고치던 내용은 그대로 둔다)
-  DATA.반교재 = onlyId
-    ? [...(DATA.반교재 || []).filter(r => r.반ID !== onlyId), ...rows.map(r => ({ ...r }))]
-    : rows.map(r => ({ ...r }));
+  DATA.반교재 = [...(DATA.반교재 || []).filter(r => !savedIds.has(r.반ID)), ...rows.map(r => ({ ...r }))];
   if (onlyId) {
     delete bookDirtyOf[onlyId];
     delete bookEdit[onlyId];
