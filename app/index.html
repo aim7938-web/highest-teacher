@@ -3789,10 +3789,8 @@ function renderProgClass() {
 
   const list = mine.filter(c => !progTeacher || teacherOf(c) === progTeacher)
     .sort((a, b) => startMin(a.시간) - startMin(b.시간));
-  // 선생님은 자기 반 기록만 받으므로, 다른 선생님 반은 비어 보인다는 것을 알려 준다
-  const 남의반 = inApp() && ME && ME.역할 === '선생님';
-  $('progBody').innerHTML = `<div class="section-title">초등·중등 반 단위 진도</div>${head}${tHead}${
-    남의반 ? '<p class="hint" style="margin:8px 0 0">다른 선생님 반은 진도가 비어 보입니다. 학생은 맨 위 이름 검색으로 찾아보세요.</p>' : ''}${list.map(c => {
+  // 진도는 모든 선생님이 모든 반을 본다 (2026-12-09 원장님, 서버 shareProgress_ — 최근 60일)
+  $('progBody').innerHTML = `<div class="section-title">초등·중등 반 단위 진도</div>${head}${tHead}${list.map(c => {
     const ind = isIndividual(c);
     // 다원화 반은 교시(담당 선생님)마다 학생 진도를 따로 보여 준다 (2026-10-22 원장님: 초5 CORE 두 교시)
     const lines = (DATA.반교재 || []).filter(r => r.반ID === c.반ID && isSoloLine(c, r))
