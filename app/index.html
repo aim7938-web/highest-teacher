@@ -2046,8 +2046,10 @@ const state = { tab: 'home', teacher: '', date: ymd(new Date()), classId: '', co
 
 // 내가 맡은 반: 담임으로 걸린 반 + 교재 설정에서 교재를 맡은 반
 // (한 반을 교재별로 나눠 맡는 경우가 있어 담임만 보면 그 반이 안 보인다)
+// 교재 칸이 빈 다원화 교시 줄(교재는 학생마다 아래에서 고름)도 맡은 반으로 센다
+// (2026-12-09 원장님: 윤용태 선생님 화요일에 초4 HIGHER-B가 안 보였다 — 서버 myClassIds_와 같은 기준)
 const classesOf = t => DATA.반.filter(c => c.강사 === t
-  || (DATA.반교재 || []).some(r => r.반ID === c.반ID && r.강사 === t && String(r.교재 || '').trim()));
+  || (DATA.반교재 || []).some(r => r.반ID === c.반ID && r.강사 === t));
 const currentClass = () => DATA.반.find(c => c.반ID === state.classId);
 // 퇴원한 학생은 수업·평가·진도·관찰 어디에도 나오지 않는다 (시트 '학생'의 상태 열)
 const OUT = '퇴원';
