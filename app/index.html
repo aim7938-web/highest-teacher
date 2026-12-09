@@ -2108,9 +2108,13 @@ const savedRows = (반ID, date) => SAVED.filter(r => r.반ID === 반ID && r.날�
 // 출결은 반·날짜당 한 번만 본다. 그래서 내 교재 줄만 골라 읽는다.
 const myBookName = c => { const r = myBookRow(c); return (r && String(r.교재 || '').trim()) || String(c.현재교재 || '').trim(); };
 const sameBook = (a, b) => String(a || '').trim() === String(b || '').trim();
-const savedRowsOfBook = (c, date, book) => savedRows(c.반ID, date).filter(r => sameBook(r.교재, book) || (!r.교재 && !book));
+// 내가 적은 줄: 내 교재이거나, 내 이름으로 저장한 줄 (학생마다 교재가 다른 반은 학생 교재로 저장되므로)
+// (2026-12-09 전채윤 선생님: 이채운·가태훈 진도·과제가 저장 안 된 것처럼 보였다 — 대표 교재와 학생 교재가 달라 빠졌다)
+const isMySaved = (r, book) => sameBook(r.교재, book) || (!r.교재 && !book)
+  || (!!state.teacher && String(r.강사 || '').trim() === state.teacher);
+const savedRowsOfBook = (c, date, book) => savedRows(c.반ID, date).filter(r => isMySaved(r, book));
 // 그 날 그 반에서 다른 선생님이 다른 교재로 적어 둔 기록
-const otherBookRows = (c, date, book) => savedRows(c.반ID, date).filter(r => r.교재 && !sameBook(r.교재, book));
+const otherBookRows = (c, date, book) => savedRows(c.반ID, date).filter(r => r.교재 && !isMySaved(r, book));
 
 // 단원 탭에 있는 학년학기 전부 (3-2, 4-1 … 중3-2). 선행 반은 자기 학년이 아닌 교재도 쓴다.
 function allTerms() {
