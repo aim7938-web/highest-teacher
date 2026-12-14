@@ -144,6 +144,7 @@
   .pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; margin-top: 4px; justify-self: start; border: 1px solid var(--tint); }
   .pill.today, .pill.done { background: var(--tint); color: var(--on-tint); }
   .pill.off { background: var(--bg); color: var(--sub); border-color: var(--line); }
+  .pf input.need { border-color: #D71920; background: #FFF6F6; }
   .pill.miss, .state-tag.miss { background: #FDECEC; color: var(--alarm); border-color: #F5B5B5; }
 
   /* 반 화면 */
@@ -2722,6 +2723,27 @@ function prevHw(s, d) {
     안함 ? ' · 안 함' : 미흡 ? ' · 미흡' : ''}</span>`;
 }
 
+// 결석했는데 오늘 낸 과제가 비어 있으면 빨갛게 알린다 (2026-12-14 원장님: 학부모가 과제를 못 본다).
+// 학생 칸·맨 위 반 공통 과제·개별 과제 중 하나라도 있으면 적은 것으로 본다 (저장할 때 반 공통 과제가 들어가므로)
+function absHwMissing(sid, d) {
+  if (!d || d.noProgress || (d.att[sid] || {}).출결 !== '결석') return false;
+  const p = d.prog[sid] || {};
+  return !String(p.과제 || '').trim() && !String(d.과제내용 || '').trim()
+    && !String(((d.solo || {})[sid] || {}).과제 || '').trim();
+}
+const ABS_HW_TAG = '<span class="state-tag miss" data-abs-hw title="결석해도 오늘 낸 과제를 적어 주세요. 학부모 앱에 그대로 보입니다">결석 과제 미입력</span>';
+// 칸에 글을 칠 때 그 자리에서 표시를 켜고 끈다 (화면을 다시 그리지 않음)
+function refreshAbsHw(d) {
+  $('panel').querySelectorAll('[data-prog]').forEach(box => {
+    const sid = box.dataset.prog;
+    const need = absHwMissing(sid, d);
+    const inp = box.querySelector('input[data-p="과제"]');
+    if (inp) inp.classList.toggle('need', need);
+    const line = $('panel').querySelector(`[data-abs-slot="${CSS.escape(sid)}"]`);
+    if (line) line.innerHTML = need ? ABS_HW_TAG : '';
+  });
+}
+
 function progressBlock(s, a, d) {
   const hw = prevHw(s, d);
   if (d.noProgress) return hw ? `<div class="st-prog muted">${hw}</div>` : '';
@@ -2733,7 +2755,8 @@ function progressBlock(s, a, d) {
     <div class="st-head">${absBook ? `<span class="st-book">${esc(absBook)}</span>` : ''}<span class="st-book muted-text">결석 · 진도 없음</span>${hw ? `<span class="grow"></span>${hw}` : ''}</div>
     <div class="prog-grid no-unit">
       <label class="pf"><span>오늘 낸 과제</span>
-        <input type="text" data-p="과제" value="${esc(p.과제 || '')}" aria-label="${esc(s.이름)} 오늘 낸 과제"></label>
+        <input type="text" data-p="과제" value="${esc(p.과제 || '')}"${absHwMissing(s.학생ID, d) ? ' class="need"' : ''}
+          placeholder="결석해도 낸 과제를 적어 주세요 (학부모 앱에 보임)" aria-label="${esc(s.이름)} 오늘 낸 과제"></label>
       <label class="pf"><span>메모</span>
         <input type="text" data-p="메모" value="${esc(p.메모)}" aria-label="${esc(s.이름)} 메모"></label>
     </div>
@@ -2883,7 +2906,8 @@ function studentRow(s, a, d) {
       ${d ? `<label class="st-pick"><input type="checkbox" data-pick="${esc(s.학생ID)}" aria-label="${esc(s.이름)} 고르기"></label>` : ''}
       <button type="button" class="st-name" data-counsel="${esc(s.학생ID)}" title="상담 일지 열기">${esc(s.이름)}</button>${telLink(s.학부모연락처)}<button type="button" class="st-parent" data-parent-view="${esc(s.학생ID)}" title="${esc(s.이름)} 학부모 앱 화면 보기">학부모 앱</button>${
         stuMiss ? ' <span class="state-tag miss" title="같은 반 다른 학생은 저장했는데 이 학생 기록이 없습니다">미작성</span>'
-        : a.출결 ? '' : '<span class="st-state">미체크</span>'}
+        : a.출결 ? '' : '<span class="st-state">미체크</span>'}${
+        d ? ` <span data-abs-slot="${esc(s.학생ID)}">${absHwMissing(s.학생ID, d) ? ABS_HW_TAG : ''}</span>` : ''}
       <span class="grow"></span>
       <div class="seg" role="group" aria-label="${esc(s.이름)} 출결">${ATT_PICK.map(([label, val]) =>
         `<button type="button" data-sid="${esc(s.학생ID)}" data-st="${val}" aria-pressed="${a.출결 === val}">${a.출결 === val ? '✓ ' : ''}${label}</button>`).join('')}</div>
@@ -3155,9 +3179,11 @@ function updateCounts() {
   const ac = $('attCount');
   if (ac) {
     const marked = Object.values(d.extra).filter(x => x.태그.length || x.관찰).length;
+    const absHw = Object.keys(d.att).filter(sid => absHwMissing(sid, d)).length;
     // 휴대폰에서는 뒷부분(특이사항)을 감춰 제목이 두 줄로 접히지 않게 한다
     ac.innerHTML = `출결 ${vals.filter(a => a.출결).length}/${vals.length}명 · 과제 ${Object.values(d.hw).filter(h => h.상태).length}명`
-      + `<span class="wide-only">${marked ? ` · 특이사항 ${marked}명` : ''}</span>`;
+      + `<span class="wide-only">${marked ? ` · 특이사항 ${marked}명` : ''}</span>`
+      + (absHw ? ` · <b style="color:#D71920">결석 과제 미입력 ${absHw}명</b>` : '');
   }
   persistDrafts();
   renderSaveBar();
@@ -9161,6 +9187,7 @@ $('panel').addEventListener('input', e => {
     if (d.done) delete d.done[sid];   // 고쳤으면 '저장됨' 표시를 지운다
     const btn = $('panel').querySelector(`[data-save-one="${CSS.escape(sid)}"]`);
     if (btn) { btn.textContent = '저장'; btn.classList.remove('done'); }
+    if (t.dataset.p === '과제') refreshAbsHw(d);
   }
   else if (t.dataset.f === '교재') {
     // 교재를 바꾸면 그 교재의 지난 진도에 이어서 단원을 다시 채운다
@@ -9171,7 +9198,7 @@ $('panel').addEventListener('input', e => {
     renderPanel();
     return;
   }
-  else if (t.dataset.f) d[t.dataset.f] = t.value;
+  else if (t.dataset.f) { d[t.dataset.f] = t.value; if (t.dataset.f === '과제내용') refreshAbsHw(d); }
   else return;
   d.dirty = true;
   updateCounts();
