@@ -8963,12 +8963,14 @@ function deleteExam(id) {
 // ── 문항 분석 (AI 비용 없이 앱이 계산) ──
 // 학생 한 명 분석지: 점수 · 지난번 대비 · 되찾을 점수 · 단원별 득점/배점 · 최근 3회 누적 약한 단원
 // 문항별 우리 학원 정답률 (2026-12-23 원장님): 같은 시험에서 틀린 번호까지 넣은 학생 기준, 3명 이상일 때만 ok
+// 업다운은 반드시 보인다(2026-12-24 원장님) — 1명부터
 const RATE_MIN = 3;
 function itemRates(id) {
   const ms = examMarks().filter(r => r.시험ID === id && markScored(r) && String(r.오답번호 || '').trim()).map(r => wrongsOf(r).map(Number));
   const rate = {};
   examItems(id).forEach(it => { const no = Number(it.번호); rate[no] = ms.length ? Math.round(ms.filter(w => !w.includes(no)).length / ms.length * 100) : ''; });
-  return { n: ms.length, ok: ms.length >= RATE_MIN, rate };
+  const ex = examById(id);
+  return { n: ms.length, ok: ms.length >= (ex && isUpdownExam(ex) ? 1 : RATE_MIN), rate };
 }
 function stuSheetHtml(e, x, items) {
   const { r, s, g } = x;
