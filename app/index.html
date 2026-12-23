@@ -979,6 +979,80 @@
   }
   .login-card .btn.primary { min-height: 46px; }
   .login-error { color: var(--ink); font-weight: 600; }
+  /* 업다운 결과지 (2026-12-23) — teacher/Staff.html과 parent/Parent.html이 같은 모양 */
+  .uds { background: #fff; border: 1px solid #DCE6E4; border-radius: 14px; overflow: hidden; margin-top: 12px; }
+  .uds-top { background: #1E5450; color: #fff; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .uds-top span { width: 100%; font-size: 12px; opacity: .85; letter-spacing: .5px; }
+  .uds-top b { font-size: 20px; }
+  .uds-top small { font-size: 13px; opacity: .9; }
+  .uds-decide { margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px; background: #E3F0EE; color: #1E5450; font-size: 15px; }
+  .uds-decide b { font-size: 17px; }
+  .uds-paper { padding: 14px 16px; border-top: 1px solid #DCE6E4; }
+  .uds-paper:first-of-type { border-top: 0; }
+  .uds-phead { font-size: 16px; }
+  .uds-kind { display: inline-block; margin-right: 6px; padding: 2px 9px; border-radius: 999px; background: #2C7A75; color: #fff; font-size: 12px; vertical-align: 2px; }
+  .uds-range, .uds-note { margin: 4px 0 0; font-size: 12.5px; color: #68736F; }
+  .uds-miss { margin: 8px 0 0; font-weight: 700; color: #68736F; }
+  .uds-score { display: flex; gap: 16px; align-items: center; margin: 12px 0; }
+  .uds-big { min-width: 92px; height: 92px; border-radius: 50%; border: 6px solid #2C7A75; display: flex; align-items: center; justify-content: center; }
+  .uds-big strong { font-size: 30px; color: #1E5450; }
+  .uds-big span { font-size: 13px; margin-left: 1px; color: #1E5450; }
+  .uds-cmp { flex: 1; font-size: 13px; }
+  .uds-cmp div { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .uds-cmp div span:first-child { width: 78px; color: #68736F; white-space: nowrap; }
+  .uds-cmp div .uds-bar { flex: 1; }
+  .uds-cmp div.avg .uds-bar > span { background: #BABABA; }
+  .uds-cmp p { margin: 6px 0 0; color: #27302F; }
+  .uds-bar { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: #E3F0EE; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .uds-bar > span { display: block; height: 100%; background: #2C7A75; }
+  .uds-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 6px 0 4px; }
+  .uds-grid span { text-align: center; border-radius: 6px; padding: 3px 0; font-size: 11px; background: #E3F0EE; color: #1E5450; line-height: 1.15; }
+  .uds-grid span i { display: block; font-style: normal; font-size: 13px; font-weight: 700; }
+  .uds-grid span.x { background: #FCEEEF; color: #D71920; }
+  .uds h5 { margin: 14px 0 6px; font-size: 14px; color: #1E5450; }
+  .uds-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .uds-t td { padding: 5px 4px; border-bottom: 1px solid #EEF3F2; vertical-align: middle; }
+  .uds-t td:first-child { width: 38%; }
+  .uds-t td.w { color: #68736F; font-size: 12px; }
+  .uds-t td:nth-child(2) { white-space: nowrap; width: 120px; }
+  .uds-t tr.weak td:first-child { color: #D71920; font-weight: 700; }
+  .uds-t em { font-style: normal; margin-left: 4px; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #D71920; color: #fff; }
+  .uds-wl { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+  .uds-wl li { padding: 5px 0; border-bottom: 1px dashed #DCE6E4; }
+  .uds-wl li b { color: #D71920; margin-right: 4px; }
+  .uds-wl li small { display: block; color: #68736F; font-size: 12px; }
+  .uds-adv { margin-top: 14px; background: #F5F9F9; border-radius: 10px; padding: 4px 12px 8px; }
+  .uds-lead { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+  .uds-rx { background: #fff; border: 1px solid #DCE6E4; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+  .uds-rx-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; }
+  .uds-rx-h .no { width: 22px; height: 22px; border-radius: 50%; background: #1E5450; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+  .uds-rx-h small { color: #68736F; font-size: 12px; }
+  .uds-rx-h em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #D71920; color: #fff; }
+  .uds-rx ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; }
+  .uds-rx li { padding: 6px 0; border-top: 1px dashed #DCE6E4; line-height: 1.5; }
+  .uds-rx li b { color: #D71920; margin-right: 4px; }
+  .uds-rx li .lv { font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid #BABABA; color: #68736F; margin-right: 6px; }
+  .uds-rx li .q { color: #68736F; }
+  .uds-rx li .p { display: block; color: #1E5450; font-weight: 600; margin-top: 2px; }
+  .uds-rx dl { margin: 8px 0 0; padding: 8px 10px; background: #E3F0EE; border-radius: 8px; font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  .uds-rx dt { color: #1E5450; font-weight: 700; white-space: nowrap; }
+  .uds-rx dd { margin: 0; line-height: 1.5; }
+  @media (max-width: 540px) { .uds-rx dl { grid-template-columns: 1fr; gap: 0; } .uds-rx dd { margin-bottom: 6px; } }
+  .uds-cm { margin-top: 12px; border-left: 4px solid #916D24; background: #FFF8EC; border-radius: 8px; padding: 4px 12px 8px; }
+  .uds-cm h5 { color: #916D24; }
+  .uds-cm p { margin: 0; font-size: 14px; line-height: 1.6; }
+  .uds-foot { margin: 0; padding: 10px 16px 14px; font-size: 12px; color: #68736F; }
+  @media (max-width: 540px) { .uds-grid { grid-template-columns: repeat(6, 1fr); } .uds-big { min-width: 78px; height: 78px; } .uds-big strong { font-size: 25px; } }
+  .ud-pad { flex-basis: 100%; display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; margin: 2px 0 4px; }
+  .ud-pad button { min-height: 34px; border: 1px solid #DCE6E4; border-radius: 8px; background: #fff; color: #27302F; font-size: 13px; cursor: pointer; padding: 0; }
+  .ud-pad button.on { background: #D71920; border-color: #D71920; color: #fff; font-weight: 700; }
+  .ud-pad button.on::after { content: ' ✕'; font-size: 10px; }
+  .ud-pad[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+  .uds-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .uds-cmt { margin-top: 12px; }
+  .uds-cmt label { display: block; margin-top: 10px; font-size: 14px; }
+  .uds-cmt textarea { width: 100%; min-height: 70px; margin-top: 4px; font: inherit; padding: 8px; border: 1px solid #DCE6E4; border-radius: 8px; }
+  @media (max-width: 540px) { .ud-pad { grid-template-columns: repeat(10, 1fr); } .ud-pad button { min-height: 40px; } }
 </style>
 </head>
 <body>
@@ -1414,6 +1488,9 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="busy" id="busy" role="status" hidden>저장 중입니다. 기다려 주세요</div>
+<div class="card-back" id="udsBack" hidden>
+  <div class="stu-card" id="udsBox" role="dialog" aria-label="학부모 결과지 미리보기" aria-modal="true"></div>
+</div>
 <div class="card-back" id="stuCardBack" hidden>
   <div class="stu-card" id="stuCard" role="dialog" aria-label="학생 상태" aria-modal="true"></div>
 </div>
@@ -7648,6 +7725,8 @@ function renderExamScore(kind) {
         <button type="button" class="btn miss${missed ? ' on' : ''}" data-miss-sid="${esc(r.학생ID)}" aria-pressed="${missed ? 'true' : 'false'}">결시</button>
         <span class="wrong-calc" data-wrong-calc></span>
         ${last ? `<span class="st-state">지난번 ${esc(last.점수)}점 · ${fmtMonth(last.월)}</span>` : ''}
+        ${isUpdownExam(e) ? `<button type="button" class="btn" data-uds-sid="${esc(r.학생ID)}">결과지 미리보기${String(r.코멘트 || '').trim() ? ' · 한마디 ✓' : ''}</button>` : ''}
+        ${wrongMode && isUpdownExam(e) ? udPadHtml(items, missed ? [] : wrongsOf(r), missed, s.이름) : ''}
       </li>`;
   };
   const done = rows.filter(markScored).length;
@@ -7665,6 +7744,300 @@ function renderExamScore(kind) {
     `${pick ? `<div class="fields">${pick}</div>` : ''}${udOpenHtml(e)}<ul class="score-list">${rows.map(line).join('')}</ul>${foot}`));
   if (wrongMode) $('scoreEntry').querySelectorAll('[data-wrong-row]').forEach(updateWrongCalc);
 }
+
+// ── 업다운 결과지 (2026-12-23 원장님) ─────────────
+// 강사 앱 미리보기와 학부모 앱이 똑같은 모양을 쓴다 — 고치면 teacher/Staff.html과 parent/Parent.html 둘 다.
+// 회차 r = { 회차:'2026-12', 시행일, 결정, 이름, 시험:[x] }
+// 시험지 x = { 구분, 시험이름, 범위, 문항수, 점수, 정오표, 틀린:[번호], 문항:[{번호,단원,난이도}], 평균, 코멘트 }
+const UDS_LEVELS = ['하', '중', '상', '최상'];
+const UDS_WEAK = 0.6;
+// 단원 공부법 {단원: {핵심, 실수, 연습}} — 결과지 '이렇게 공부해요'의 단원별 처방에 붙는다
+const UDS_UNIT_TIP = {
+  "항등식과 나머지정리": { 핵심: "f(x)=(x-a)Q(x)+f(a), 항등식은 수치대입법·계수비교법", 실수: "이차식으로 나눌 때 나머지를 일차식 ax+b로 두지 않고 상수로 둠", 연습: "일차·이차식 나눗셈에서 나머지를 문자로 두고 x값 대입하는 문제 10개 반복" },
+  "인수분해": { 핵심: "인수정리 f(a)=0이면 (x-a)가 인수, 조립제법으로 몫 구하기", 실수: "조립제법 계수 누락(0 계수 빠뜨림), 부호 계산 실수", 연습: "삼·사차식을 인수정리로 한 근 찾고 조립제법으로 인수분해하는 문제 반복" },
+  "다항식의 연산": { 핵심: "곱셈공식 변형: x²y+xy²=xy(x+y), (x+y)²-2xy", 실수: "x, y를 직접 대입해 계산이 복잡해지고 부호·근호 실수 발생", 연습: "합과 곱 x+y, xy를 먼저 구해 식을 변형하는 문제 풀이 습관 들이기" },
+  "복소수": { 핵심: "i²=-1, iⁿ의 주기 4, √(-a)=√a·i, 켤레복소수 성질", 실수: "√(-a)√(-b)=√(ab)로 계산하거나 음수 안 근호 곱셈 부호 실수", 연습: "음수 근호는 먼저 i로 바꾸고 계산하는 연습, i 거듭제곱 합 문제 반복" },
+  "이차방정식": { 핵심: "근과 계수의 관계 α+β=-b/a, αβ=c/a, 절댓값 방정식은 구간 나누기", 실수: "절댓값 방정식에서 구간 조건 확인 없이 해를 모두 답에 포함", 연습: "구간별 풀이 후 해가 조건에 맞는지 검증하는 절댓값 방정식 문제 반복" },
+  "이차방정식과 이차함수": { 핵심: "축 대칭, 꼭짓점 완성제곱, 접한다 ⇔ 판별식 D=0", 실수: "구간이 제한된 최대·최소에서 끝점 값 비교를 빠뜨림", 연습: "완성제곱형으로 고친 뒤 구간 양 끝점과 꼭짓점 값 비교하는 문제 반복" },
+  "여러 가지 방정식 및 부등식": { 핵심: "삼차방정식 근과 계수 관계, ω의 성질(ω³=1), 연립·절댓값 부등식", 실수: "공통근·연립 문제에서 경우 나눔을 빠뜨리고 조건에 안 맞는 해를 남김", 연습: "인수분해형 연립방정식과 ω 문제는 경우 나누어 풀고 해를 반드시 검산하기" },
+  "합의 법칙과 곱의 법칙": { 핵심: "금액 환산 후 가능한 경우의 수는 곱의 법칙, 겹치는 값은 제외", 실수: "서로 같은 금액이 되는 경우(중복)를 중복해서 세거나 0원을 포함함", 연습: "큰 화폐를 작은 화폐 단위로 환산해 중복 금액 처리하는 문제 반복" },
+  "순열과 조합": { 핵심: "이웃하지 않는 배열은 먼저 배열 후 사이 끼우기, 중복조합 nHr", 실수: "같은 것이 있는 경우 구별 여부를 구분하지 않고 순열·조합 혼용", 연습: "이웃/이웃하지 않는 배열, 접시 나누기 문제를 상황별로 구분해 반복" },
+  "행렬과 그 연산": { 핵심: "행렬의 선형성 A(ku+lv)=kAu+lAv, 행렬 곱셈", 실수: "열벡터를 일차결합으로 못 나타내 A를 직접 구하려다 계산이 복잡해짐", 연습: "주어진 벡터를 기저의 일차결합으로 표현해 결과를 구하는 문제 반복" },
+  "소인수분해": { 핵심: "소수·합성수 정의, 약수 개수=(지수+1)의 곱, GCD·LCM은 소인수분해로 구하기", 실수: "1을 소수나 합성수로 착각하고, 지수 비교 때 GCD·LCM의 최소·최대 지수를 반대로 씀", 연습: "36·60·810을 소인수분해해 약수 개수와 GCD·LCM을 직접 구하는 문제 매일 5개 풀기" },
+  "정수와 유리수": { 핵심: "절댓값=원점과의 거리, 사칙연산 순서와 부호, 역수·분수와 소수 변환", 실수: "음수 거듭제곱 부호 처리 실수, 소수가 섞인 나눗셈에서 분수로 안 바꿔 계산 오류", 연습: "부호와 괄호가 섞인 4~5단계 혼합계산을 한 줄씩 순서 번호 달고 푸는 연습 10문제" },
+  "문자의 사용과 식": { 핵심: "곱셈·나눗셈 기호 생략 규칙, 동류항 정리와 괄호 풀기(분배법칙)", 실수: "÷ 뒤 식을 분수로 쓸 때 괄호 누락, 괄호 앞 − 부호 분배 때 항 부호를 일부만 바꿈", 연습: "겹괄호 식을 안쪽부터 풀어 동류항 정리 후 계수·상수항 읽는 문제 반복" },
+  "일차방정식": { 핵심: "이항과 등식의 성질, 해 대입 확인, 문장제는 모르는 수 x로 식 세우기", 실수: "이항할 때 부호 안 바꾸기, 분수 방정식에서 상수항에 분모 곱하는 것을 빠뜨림", 연습: "분수·소수 계수 방정식 풀고 반드시 해를 대입 검산, 문장제 거리·속력·시간 식 세우기" },
+  "좌표와 그래프": { 핵심: "사분면별 x·y 부호, 변수 변화에 따른 그래프 모양(증가·감소·기울기 변화)", 실수: "부호 조건에서 a, b 부호를 거꾸로 해석하고, 그래프 기울기와 그릇 모양 연결을 못함", 연습: "주어진 부호 조건으로 사분면 판별하기, 용기에 물 채우기 그래프 모양 직접 그려보기" },
+  "정비례와 반비례": { 핵심: "y=ax(정비례), y=a/x(반비례), 그래프 위 점 대입으로 상수 a 구하기", 실수: "정수 순서쌍 개수 셀 때 음수 쌍 누락, 그래프 점 좌표를 x·y 거꾸로 읽음", 연습: "그래프 점 좌표 읽어 식 구하기, xy=k 꼴 정수 점 개수 세기 문제 8개 풀기" },
+  "유리수와 순환소수": { 핵심: "유한소수 조건: 기약분수 분모의 소인수가 2,5뿐. 순환소수→분수: 분모 9(순환마디 수)+0(비순환 수)", 실수: "기약분수로 약분하기 전에 분모를 소인수분해해 유한소수 여부를 잘못 판단함", 연습: "분수 10개를 기약분수로 약분 후 분모 소인수분해하여 유한/무한 구분, 순환소수→분수 변환 반복" },
+  "식의 계산": { 핵심: "지수법칙(aᵐ×aⁿ=aᵐ⁺ⁿ, (aᵐ)ⁿ=aᵐⁿ)과 괄호 앞 음수 분배 시 부호 변경", 실수: "괄호 앞에 −가 있을 때 안의 모든 항 부호를 바꾸지 않고 일부만 바꿈", 연습: "안쪽 괄호부터 한 줄씩 풀기, 다항식÷단항식은 항마다 나눠 쓰기를 20문제 반복" },
+  "일차부등식": { 핵심: "음수를 곱하거나 나누면 부등호 방향 반대로, 해의 범위 조건은 계수 부호로 먼저 판단", 실수: "계수가 음수일 때 부등호 방향을 바꾸지 않거나 등호 포함 여부를 놓침", 연습: "수직선에 해를 그려 경계값 포함 여부 확인, 문자 계수 부등식과 속력·거리 활용문제 반복" },
+  "연립일차방정식": { 핵심: "가감법·대입법으로 한 문자 소거, 활용문제는 구하는 것을 x,y로 두고 식 두 개 세우기", 실수: "괄호·분수 정리 없이 계수를 맞추거나, 문제의 두 조건 중 하나만 식으로 세움", 연습: "농도·거리속력시간 활용문제를 문장→표→식 3단계로 정리해 풀기, 계수 정리 후 가감법 연습" },
+  "일차함수와 그래프": { 핵심: "y=ax+b에서 a=기울기, b=y절편, 평행이동은 b만 변하고 부호로 사분면 판단", 실수: "그래프 보고 기울기·절편 부호를 잘못 읽어 y=bx+a에서 사분면 판단이 틀림", 연습: "그래프 5개를 보고 a,b 부호 쓰기 → 직접 그려 지나는 사분면 확인하는 훈련 반복" },
+  "일차함수와 일차방정식": { 핵심: "삼각형 넓이 ½×밑변×높이 식 세우기, 직선과 좌표축 교점 구해 도형 넓이 계산", 실수: "이동 거리를 식으로 놓지 않고, 넓이 이등분 시 절반 값(전체÷2)을 놓침", 연습: "좌표 위 도형을 그려 꼭짓점 좌표 표시 후 넓이식 세우기, 움직이는 점 문제를 t초 식으로 풀기" },
+  "큰 수": { 핵심: "만·억·조 단위는 4자리씩 끊기 / 10배마다 자리 한 칸 이동", 실수: "0이 많은 큰 수의 자릿수를 세다 틀려 한 자리씩 어긋남", 연습: "수를 만·억 단위로 끊어 읽고 쓰기 + 10·100배 수 직접 써 보기" },
+  "각도": { 핵심: "삼각형 내각 합 180°, 사각형 내각 합 360°", 실수: "각도기 눈금 바깥·안쪽을 잘못 읽거나 예각·둔각 혼동", 연습: "예각·둔각 어림하기 후 합·차 계산, 삼각형·사각형 모르는 각 구하기" },
+  "곱셈과 나눗셈": { 핵심: "몇십×몇십 0 개수 처리 / 나머지는 나누는 수보다 작음", 실수: "곱셈 뒤 0의 개수를 빠뜨리거나 나눗셈 나머지를 크게 적음", 연습: "세로식으로 몫·나머지 쓰고 검산(나누는 수×몫+나머지) 반복" },
+  "평면도형의 이동": { 핵심: "밀기·뒤집기·돌리기 후 모양 변화 → 방향·칸 수 읽기", 실수: "왼쪽·오른쪽, 위·아래 뒤집기를 서로 바꿔 생각함", 연습: "모눈종이에 도형을 직접 그려 밀기·뒤집기·90°·180° 돌리기 연습" },
+  "막대그래프": { 핵심: "눈금 한 칸의 크기를 먼저 확인 → 막대 높이 읽기", 실수: "세로 눈금 단위를 1로 착각해 값을 잘못 읽음", 연습: "눈금 단위가 다른 그래프 여러 개에서 값 읽고 합·차 구하기" },
+  "규칙 찾기": { 핵심: "수 배열은 이웃한 수의 차나 자릿수 변화로 규칙 찾기", 실수: "처음 두세 개만 보고 규칙을 단정해 끝까지 확인 안 함", 연습: "규칙을 말로 먼저 쓰고 처음·마지막 항에 적용해 맞는지 검증" },
+  "자연수의 혼합 계산": { 핵심: "괄호 → ×÷ → +− 순서, 역연산으로 빈칸 구하기", 실수: "앞에서부터 차례로 계산해 곱셈·나눗셈 순서를 놓침", 연습: "식마다 계산 순서에 번호를 매기고, 빈칸 식은 역연산으로 거꾸로 풀기" },
+  "약수와 배수": { 핵심: "최대공약수·최소공배수 구하기, 공배수는 최소공배수의 배수", 실수: "공약수와 공배수를 헷갈리거나 배수 하나를 빠뜨림", 연습: "두 수의 소인수분해로 GCD·LCM 구한 뒤 문장제에 어느 쪽을 쓸지 고르기" },
+  "규칙과 대응": { 핵심: "두 수 사이의 규칙을 표로 정리해 □, ○ 식으로 나타내기", 실수: "처음 항만 보고 규칙을 정해 둘째·셋째 항에서 어긋남", 연습: "도형 개수를 표에 3~4개 적고, 식을 세운 뒤 다른 값으로 검산하기" },
+  "약분과 통분": { 핵심: "분모의 최소공배수로 통분, 기약분수는 최대공약수로 약분", 실수: "분모만 곱하고 분자는 그대로 두어 크기가 달라짐", 연습: "분수 3개 이상 통분해 크기 비교하고 소수↔분수 변환을 함께 반복하기" },
+  "분수의 덧셈과 뺄셈": { 핵심: "통분 후 분자끼리 계산, 대분수는 자연수·분수 따로 또는 가분수로", 실수: "받아내림 때 자연수에서 1을 빌려 분모를 더하는 단계를 틀림", 연습: "대분수 뺄셈 10문제를 받아내림 있는 경우만 골라 풀고 역연산으로 검산하기" },
+  "다각형의 둘레와 넓이": { 핵심: "직사각형·평행사변형·삼각형·사다리꼴·마름모 넓이 공식", 실수: "삼각형·마름모에서 ÷2를 빠뜨리거나 높이 대신 비스듬한 변을 사용", 연습: "도형별 공식을 쓰고 밑변·높이를 그림에 표시한 뒤 대입하는 문제 반복하기" },
+};   // 3문항 이상인 단원에서 맞힌 비율이 이 아래면 '다시 볼 단원'
+const udsEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const udsNums = list => list.map(n => `${n}번`).join(', ');
+// 단원별·난이도별로 맞힌 문항 수를 센다
+function udsTally(x) {
+  const wrong = new Set((x.틀린 || []).map(Number));
+  const units = [], levels = {};
+  (x.문항 || []).forEach(it => {
+    const n = Number(it.번호), bad = wrong.has(n);
+    const uk = String(it.단원 || '').trim() || '단원 미정';
+    let u = units.find(o => o.단원 === uk);
+    if (!u) units.push(u = { 단원: uk, 맞음: 0, 문항: 0, 틀린: [] });
+    u.문항++; if (bad) u.틀린.push(n); else u.맞음++;
+    const lk = String(it.난이도 || '').trim();
+    if (lk) {
+      const l = levels[lk] || (levels[lk] = { 난이도: lk, 맞음: 0, 문항: 0, 틀린: [] });
+      l.문항++; if (bad) l.틀린.push(n); else l.맞음++;
+    }
+  });
+  const weak = units.filter(u => u.문항 >= 3 && u.맞음 / u.문항 < UDS_WEAK).sort((a, b) => a.맞음 / a.문항 - b.맞음 / b.문항);
+  return { units, levels: UDS_LEVELS.filter(k => levels[k]).map(k => levels[k]), weak };
+}
+// 점수·틀린 문항으로 '이렇게 공부해요'를 만든다 (2026-12-23 원장님: 어떤 부분을 어떻게 — 구체적으로)
+// ① 맨 위 한 줄: 무엇부터 할지(쉬운 문항 → 어려운 문항 순서)  ② 단원마다 처방: 틀린 문항과 그 문항에서 공부할 것(시험문항 '학습' 칸) + 단원 공부법(UDS_UNIT_TIP)
+// 단원 차례: 쉬운(하·중) 문항을 많이 틀린 단원 → 맞힌 비율이 낮은 단원
+function udsAdvice(x) {
+  if (x.점수 === '결시' || !x.정오표 || !(x.문항 || []).length) return '';
+  const t = udsTally(x);
+  const wrong = (x.틀린 || []).map(Number);
+  const total = x.문항.length, got = total - wrong.length;
+  const itOf = n => x.문항.find(it => Number(it.번호) === n) || {};
+  const lvOf = n => String(itOf(n).난이도 || '');
+  const isEasy = n => ['하', '중'].includes(lvOf(n));
+  const hasLv = x.문항.some(it => String(it.난이도 || '').trim());
+  const easy = wrong.filter(isEasy), hard = wrong.filter(n => ['상', '최상'].includes(lvOf(n)));
+  let lead;
+  if (!wrong.length) lead = '모두 맞혔습니다. 이번 범위는 탄탄하게 익혔으니, 같은 단원의 심화 문제(최상위·고난도 유형)로 한 단계 더 도전해 보세요.';
+  else if (hasLv && easy.length && hard.length) lead = `먼저 기본·중간 수준에서 놓친 ${easy.length}문항(${udsNums(easy)})을 바로잡고, 그다음 어려운 ${hard.length}문항(${udsNums(hard)})에 도전하세요. 아래 단원 차례대로 공부하면 됩니다.`;
+  else if (hasLv && easy.length) lead = `틀린 문항이 모두 기본·중간 수준입니다(${udsNums(easy)}). 몰라서라기보다 개념이 흔들리거나 실수한 것이니, 아래 문항을 풀이 과정을 한 줄씩 써 가며 다시 풀어 보세요.`;
+  else if (hasLv && hard.length) lead = `기본·중간 수준은 모두 맞혔습니다. 남은 것은 어려운 문항 ${hard.length}개(${udsNums(hard)})입니다. 아래 문항마다 적힌 포인트를 보고, 같은 유형을 2~3문제 더 풀어 보세요.`;
+  else lead = `틀린 ${wrong.length}문항(${udsNums(wrong)})을 아래 단원별로 다시 풀어 보세요.`;
+  if (wrong.length && got / total < 0.7) {
+    lead += x.구분 === '선행'
+      ? ' 선행 내용이라 아직 낯설 수 있습니다. 수업에서 이 단원을 다시 다룰 때 아래 포인트를 챙기면 충분히 따라잡을 수 있습니다.'
+      : ' 지금 배우는 내용과 바로 이어지니 이번 주 안에 아래 첫 단원부터 복습해 주세요.';
+  }
+  const units = t.units.filter(u => u.틀린.length).sort((a, b) =>
+    b.틀린.filter(isEasy).length - a.틀린.filter(isEasy).length || a.맞음 / a.문항 - b.맞음 / b.문항);
+  const rx = units.map((u, i) => {
+    const tip = UDS_UNIT_TIP[u.단원];
+    const weak = t.weak.includes(u);
+    return `<div class="uds-rx">
+      <div class="uds-rx-h"><span class="no">${i + 1}</span><b>${udsEsc(u.단원)}</b><small>${u.문항}문항 중 ${u.맞음}개 맞힘</small>${weak ? '<em>다시 보기</em>' : ''}</div>
+      <ul>${u.틀린.map(n => {
+        const it = itOf(n);
+        const point = String(it.학습 || '').trim();
+        return `<li><b>${n}번</b>${it.난이도 ? `<span class="lv">${udsEsc(it.난이도)}</span>` : ''}${it.메모 ? `<span class="q">${udsEsc(it.메모)}</span>` : ''}${point ? `<span class="p">→ ${udsEsc(point)}</span>` : ''}</li>`;
+      }).join('')}</ul>
+      ${tip ? `<dl>
+        <dt>꼭 알아야 할 것</dt><dd>${udsEsc(tip.핵심)}</dd>
+        <dt>자주 하는 실수</dt><dd>${udsEsc(tip.실수)}</dd>
+        <dt>이렇게 연습</dt><dd>${udsEsc(tip.연습)}</dd>
+      </dl>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="uds-adv"><h5>이렇게 공부해요</h5><p class="uds-lead">${udsEsc(lead)}</p>${rx}</div>`;
+}
+function udsBar(got, max) {
+  return `<span class="uds-bar" aria-hidden="true"><span style="width:${max ? Math.round(got / max * 100) : 0}%"></span></span>`;
+}
+function udsPaper(x) {
+  const missed = x.점수 === '결시';
+  const t = udsTally(x);
+  const wrong = new Set((x.틀린 || []).map(Number));
+  const total = (x.문항 || []).length || Number(x.문항수) || 0;
+  const head = `<div class="uds-phead">${x.구분 ? `<span class="uds-kind">${udsEsc(x.구분)}</span>` : ''}<b>${udsEsc(x.시험이름)}</b></div>
+    ${x.범위 ? `<p class="uds-range">시험 범위 · ${udsEsc(x.범위)}</p>` : ''}`;
+  if (missed) return `<section class="uds-paper">${head}<p class="uds-miss">이 시험지는 결시했습니다.</p>${x.코멘트 ? udsComment(x) : ''}</section>`;
+  if (x.점수 === '' || x.점수 == null) return `<section class="uds-paper">${head}<p class="uds-note">점수를 정리하는 중입니다.</p></section>`;
+  const score = Number(x.점수), avg = x.평균 === '' || x.평균 == null ? null : Number(x.평균);
+  const scoreBox = `<div class="uds-score">
+      <div class="uds-big"><strong>${udsEsc(x.점수)}</strong><span>점</span></div>
+      <div class="uds-cmp">
+        <div><span>우리 아이</span>${udsBar(score, 100)}<b>${udsEsc(x.점수)}</b></div>
+        ${avg != null ? `<div class="avg"><span>시험지 평균</span>${udsBar(avg, 100)}<b>${avg}</b></div>` : ''}
+        ${x.정오표 && total ? `<p>${total}문항 중 <b>${total - wrong.size}개</b> 맞힘</p>` : ''}
+      </div>
+    </div>`;
+  if (!x.정오표 || !(x.문항 || []).length) {
+    return `<section class="uds-paper">${head}${scoreBox}<p class="uds-note">문항별 결과는 선생님이 정리하는 대로 보입니다.</p>${x.코멘트 ? udsComment(x) : ''}</section>`;
+  }
+  const grid = `<div class="uds-grid" aria-label="문항별 정답">${x.문항.map(it => {
+      const bad = wrong.has(Number(it.번호));
+      return `<span class="${bad ? 'x' : 'o'}" title="${udsEsc(it.단원)}${it.난이도 ? ` · ${udsEsc(it.난이도)}` : ''}">${udsEsc(it.번호)}<i>${bad ? '✕' : '○'}</i></span>`;
+    }).join('')}</div>`;
+  const levels = t.levels.length ? `<h5>난이도별</h5><table class="uds-t">${t.levels.map(l => `<tr>
+      <td>${udsEsc(l.난이도)}</td><td>${udsBar(l.맞음, l.문항)}${l.맞음} / ${l.문항}</td><td class="w">${l.틀린.length ? udsNums(l.틀린) : '–'}</td></tr>`).join('')}</table>` : '';
+  const units = `<h5>단원별</h5><table class="uds-t">${t.units.map(u => {
+      const weak = t.weak.includes(u);
+      return `<tr${weak ? ' class="weak"' : ''}><td>${udsEsc(u.단원)}${weak ? '<em>다시 보기</em>' : ''}</td><td>${udsBar(u.맞음, u.문항)}${u.맞음} / ${u.문항}</td><td class="w">${u.틀린.length ? udsNums(u.틀린) : '–'}</td></tr>`;
+    }).join('')}</table>`;
+  return `<section class="uds-paper">${head}${scoreBox}${grid}${levels}${units}
+    ${udsAdvice(x)}
+    ${x.코멘트 ? udsComment(x) : ''}
+  </section>`;
+}
+function udsComment(x) {
+  return `<div class="uds-cm"><h5>선생님 한마디</h5><p>${udsEsc(x.코멘트).replace(/\n/g, '<br>')}</p></div>`;
+}
+function udsSheetHtml(r) {
+  const [y, m] = String(r.회차 || '').split('-');
+  const d = String(r.결정 || '').trim();
+  const decide = d ? `<div class="uds-decide">반 결정 · <b>${udsEsc(d === '상향' ? '상향 (윗반으로)' : d === '하향' ? '하향 (아랫반으로)' : d === '유지' ? '유지 (지금 반 그대로)' : d)}</b></div>` : '';
+  return `<article class="uds">
+    <header class="uds-top"><span>하이스트 업다운 테스트 결과지</span><b>${udsEsc(r.이름 || '')}</b><small>${y ? `${udsEsc(y)}년 ${Number(m)}월` : ''}${r.시행일 ? ` · ${udsEsc(r.시행일)} 시행` : ''}</small></header>
+    ${decide}${(r.시험 || []).map(udsPaper).join('')}
+    <p class="uds-foot">점수는 100점으로 환산했습니다. 평균은 같은 시험지를 본 학생들의 평균이며, 3명보다 적으면 보여 드리지 않습니다. ○ 맞힘 · ✕ 틀림</p>
+  </article>`;
+}
+
+// ── 업다운: 틀린 번호 누르기 판 · 결과지 미리보기 · 선생님 한마디 (2026-12-23 원장님) ──
+// 번호를 누르면 빨갛게(틀림) 바뀌고 옆 칸에 번호가 적힌다. 칸에 직접 쳐도 판이 따라온다.
+function udPadHtml(items, wrongs, off, name) {
+  const w = new Set((wrongs || []).map(Number));
+  return `<div class="ud-pad" data-ud-pad role="group" aria-label="${esc(name)} 틀린 번호 누르기"${off ? ' aria-disabled="true"' : ''}>${items.map(it => {
+    const n = Number(it.번호), on = w.has(n);
+    return `<button type="button" data-pad-n="${n}" class="${on ? 'on' : ''}" aria-pressed="${on}" title="${esc(it.단원 || '')}${it.난이도 ? ' · ' + esc(it.난이도) : ''}">${n}</button>`;
+  }).join('')}</div>`;
+}
+function syncPad(li) {
+  const pad = li.querySelector('[data-ud-pad]'), input = li.querySelector('[data-wrong-sid]');
+  if (!pad || !input) return;
+  const p = isMissBtnOn(input) ? null : parseWrongs(input.value);
+  const w = new Set(p ? p.nums.map(Number) : []);
+  pad.querySelectorAll('[data-pad-n]').forEach(b => { const on = w.has(Number(b.dataset.padN)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  pad.setAttribute('aria-disabled', isMissBtnOn(input) ? 'true' : 'false');
+}
+$('scoreEntry').addEventListener('click', e => {
+  const b = e.target.closest('[data-pad-n]');
+  if (!b) return;
+  const li = b.closest('[data-wrong-row]'), input = li.querySelector('[data-wrong-sid]');
+  const p = parseWrongs(input.value);
+  const w = new Set(p ? p.nums.map(Number) : []);
+  const n = Number(b.dataset.padN);
+  if (w.has(n)) w.delete(n); else w.add(n);
+  input.value = w.size ? [...w].sort((a, c) => a - c).join(' ') : '0';
+  syncPad(li); updateWrongCalc(li);
+});
+$('scoreEntry').addEventListener('input', e => { const li = e.target.closest('[data-wrong-row]'); if (li && e.target.matches('[data-wrong-sid]')) syncPad(li); });
+$('scoreEntry').addEventListener('click', e => {
+  const b = e.target.closest('[data-miss-sid]');
+  if (b) setTimeout(() => { const li = b.closest('[data-wrong-row]'); if (li) syncPad(li); }, 0);
+});
+// 학부모 앱 updownOf_와 같은 자료를 화면에서 만든다. 지금 고른 시험은 저장 전 입력값을 쓴다.
+function udRoundOf(sid, month) {
+  const live = {};
+  $('scoreEntry').querySelectorAll('[data-wrong-row]').forEach(li => {
+    const input = li.querySelector('[data-wrong-sid]');
+    if (!input || input.dataset.wrongSid !== sid) return;
+    live[input.dataset.exam] = { missed: isMissBtnOn(input), text: input.value, raw: !!input.dataset.raw,
+      구분: (li.querySelector('[data-gubun-sid]') || {}).value };
+  });
+  const exams = allExams().filter(x => isUpdownExam(x) && examMonth(x) === month);
+  const marks = examMarks();
+  const papers = [];
+  exams.forEach(e => {
+    const m = marks.find(r => r.시험ID === e.시험ID && r.학생ID === sid);
+    if (!m) return;
+    const its = examItems(e.시험ID);
+    let 점수 = markMissed(m) ? '결시' : markScored(m) ? String(m.점수) : '', 틀린 = wrongsOf(m).map(Number), 정오표 = !!String(m.오답번호 || '').trim(), 구분 = m.구분 || '';
+    const L = live[e.시험ID];
+    if (L) {
+      구분 = L.구분 || 구분;
+      if (L.missed) { 점수 = '결시'; 틀린 = []; 정오표 = false; }
+      else if (L.text !== '' && L.raw) { 점수 = String(Number(L.text)); 틀린 = []; 정오표 = false; }
+      else if (L.text !== '') {
+        const p = parseWrongs(L.text);
+        const g = gradeExam(its, p ? p.nums : []);
+        점수 = String(examPct(e, g.got, g.full)); 틀린 = g.wrong.map(Number); 정오표 = true;
+      }
+    }
+    const same = marks.filter(r => r.시험ID === e.시험ID && markScored(r)).map(r => Number(r.점수)).filter(n => isFinite(n));
+    papers.push({ 시험ID: e.시험ID, 구분, 시험이름: e.시험이름 || examTitle(e), 범위: e.메모 || '', 문항수: its.length || Number(e.문항수) || 0,
+      점수, 정오표, 틀린, 공개: udIsOpen(e),
+      문항: its.map(it => ({ 번호: Number(it.번호), 단원: it.단원 || '', 난이도: it.난이도 || '', 메모: it.메모 || '', 학습: it.학습 || '' })),
+      평균: same.length >= 3 ? Math.round(same.reduce((a, b) => a + b, 0) / same.length) : '',
+      코멘트: String(m.코멘트 || '') });
+  });
+  papers.sort((a, b) => (a.구분 === '현행' ? 0 : 1) - (b.구분 === '현행' ? 0 : 1));
+  const d0 = new Date(`${month}-01T00:00:00`); d0.setDate(d0.getDate() - 31);
+  const from = ymd(d0);
+  const dec = (DATA.종합평가 || []).filter(x => x.학생ID === sid && String(x.시행일 || '') >= from)
+    .sort((a, b) => String(b.시행일).localeCompare(String(a.시행일)))[0];
+  const s = DATA.학생.find(x => x.학생ID === sid) || {};
+  return { 회차: month, 시행일: (exams[0] || {}).시행일 || '', 결정: dec ? String(dec.결정 || '').trim() : '', 이름: s.이름 || '', 시험: papers };
+}
+let udsSid = '', udsMonth = '';
+function openUds(sid, month) {
+  udsSid = sid; udsMonth = month;
+  const r = udRoundOf(sid, month);
+  const open = r.시험.filter(x => x.공개).length;
+  const state = !r.시험.length ? '' : open === r.시험.length ? '✓ 학부모 앱에 공개 중입니다 — 학부모도 이 모습 그대로 봅니다.'
+    : open ? `시험지 ${r.시험.length}개 중 ${open}개만 학부모 앱에 공개 중입니다.` : '아직 학부모 앱에는 안 보입니다. 원장님이 [학부모 공개]를 켜면 이 모습 그대로 보입니다.';
+  $('udsBox').innerHTML = `<div class="uds-tools"><h3>학부모 결과지 미리보기</h3><span><button type="button" class="btn" id="udsPrint">인쇄</button> <button type="button" class="btn" id="udsClose">닫기</button></span></div>
+    <p class="st-state${open && open === r.시험.length ? '' : ' alarm'}">${esc(state)}</p>
+    <p class="hint">저장하지 않은 틀린 번호도 반영해 보여 줍니다. 학부모 앱에 들어가는 것은 [정오표 저장] 뒤입니다.</p>
+    <div id="udsSheet">${r.시험.length ? udsSheetHtml(r) : '<p class="empty">이 학생의 업다운 기록이 없습니다.</p>'}</div>
+    ${r.시험.length ? `<div class="uds-cmt"><h4>선생님 한마디</h4><p class="hint">결과지 맨 아래 '선생님 한마디'로 들어갑니다. 공부 방법은 틀린 문항·단원·난이도로 저절로 만들어지고, 여기에는 선생님이 보태고 싶은 말을 적습니다.</p>
+      ${r.시험.map(x => `<label>${esc(x.구분 ? `[${x.구분}] ` : '')}${esc(x.시험이름)}<textarea data-uds-cmt="${esc(x.시험ID)}" placeholder="예: 계산 실수만 줄이면 충분히 올라갈 수 있습니다. 방학 동안 오답 노트를 꼭 챙겨 주세요.">${esc(x.코멘트)}</textarea></label>`).join('')}
+      <div class="entry-foot"><button type="button" class="btn primary" id="udsSave">한마디 저장</button></div></div>` : ''}`;
+  $('udsBack').hidden = false;
+}
+async function saveUdsComment() {
+  const rows = [];
+  $('udsBox').querySelectorAll('[data-uds-cmt]').forEach(t => {
+    const was = examMarks().find(r => r.시험ID === t.dataset.udsCmt && r.학생ID === udsSid);
+    if (was && String(was.코멘트 || '') !== t.value.trim()) rows.push(Object.assign({}, was, { 코멘트: t.value.trim() }));
+  });
+  if (!rows.length) return toast('바뀐 것이 없습니다');
+  try {
+    await ensureHeaders();
+    await remoteSaveNow('모의고사채점', rows, ['시험ID', '학생ID']);
+  } catch (err) { return toast(`시트 저장 실패: ${String((err && err.message) || err)}`); }
+  const key = r => `${r.시험ID}|${r.학생ID}`, keys = new Set(rows.map(key));
+  DATA.모의고사채점 = examMarks().filter(r => !keys.has(key(r))).concat(rows);
+  toast('선생님 한마디를 저장했습니다');
+  // 저장 안 한 틀린 번호는 그대로 둔 채 미리보기 단추 글씨만 고친다
+  rows.forEach(r => {
+    const b = $('scoreEntry').querySelector(`[data-uds-sid="${CSS.escape(r.학생ID)}"]`);
+    if (b && r.시험ID === examUI.pick) b.textContent = `결과지 미리보기${r.코멘트 ? ' · 한마디 ✓' : ''}`;
+  });
+  openUds(udsSid, udsMonth);
+}
+$('scoreEntry').addEventListener('click', e => {
+  const b = e.target.closest('[data-uds-sid]');
+  if (!b) return;
+  const ex = examById(examUI.pick);
+  if (ex) openUds(b.dataset.udsSid, examMonth(ex));
+});
+$('udsBack').addEventListener('click', e => {
+  if (e.target === $('udsBack') || e.target.id === 'udsClose') { $('udsBack').hidden = true; return; }
+  if (e.target.id === 'udsSave') return saveUdsComment();
+  if (e.target.id === 'udsPrint') {
+    const w = window.open('', '_blank');
+    if (!w) return toast('새 창이 막혀 있습니다');
+    const css = (document.querySelector('style').textContent.match(/\/\* 업다운 결과지[\s\S]*?(?=\n\s*\.ud-pad)/) || [''])[0];
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>업다운 결과지</title><style>body{font-family:'Malgun Gothic',sans-serif;margin:16px;color:#27302F}${css} .uds{max-width:680px;margin:0 auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${$('udsSheet').innerHTML}<script>setTimeout(()=>print(),300)<\/script></body></html>`);
+    w.document.close();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('udsBack').hidden) $('udsBack').hidden = true; });
 
 // 틀린 번호(또는 점수)와 응시일을 함께 저장한다. 월간평가의 달은 그 학생 응시일의 달.
 async function saveExamScores() {
@@ -8380,7 +8753,7 @@ function editExamDraft(id) {
   if (!e) return null;
   return { orig: id, 시험이름: e.시험이름 || '', 평가: e.평가, 학년: e.학년 || '고1', 과목: e.과목 || '',
     평균: e.평균 || '', 표준편차: e.표준편차 || '', 등급컷: e.등급컷 || '', 메모: e.메모 || '',
-    items: examItems(id).map(it => ({ 번호: String(it.번호), 정답: it.정답 || '', 배점: it.배점 || '', 과목: it.과목 || '', 단원: it.단원 || '', 난이도: it.난이도 || '', 메모: it.메모 || '' })), dirty: false };
+    items: examItems(id).map(it => ({ 번호: String(it.번호), 정답: it.정답 || '', 배점: it.배점 || '', 과목: it.과목 || '', 단원: it.단원 || '', 난이도: it.난이도 || '', 메모: it.메모 || '', 학습: it.학습 || '' })), dirty: false };
 }
 // 단원은 고르는 목록(표준 단원). 그 과목 단원이 아직 없으면(예: 미적분2) 직접 적는다
 function unitPicker(it) {
@@ -8434,7 +8807,7 @@ function examEditHtml(d) {
     </div>` : ''}
     <p class="st-state exam-sum" id="examSum">${examSumText(d)}</p>
     <div class="table-scroll"><table class="eval-table item-table">
-      <thead><tr><th>번호</th><th>정답</th><th>배점</th><th>과목</th><th>단원</th><th>난이도</th></tr></thead>
+      <thead><tr><th>번호</th><th>정답</th><th>배점</th><th>과목</th><th>단원</th><th>난이도</th>${d.평가 === UPDOWN_TEST ? '<th>문제 한 줄</th><th>틀리면 공부할 것 (결과지)</th>' : ''}</tr></thead>
       <tbody>${d.items.map((it, i) => `<tr data-it="${i}">
         <td><b>${esc(it.번호)}</b></td>
         <td><input type="text" class="it-ans" data-f="정답" value="${esc(it.정답)}" aria-label="${esc(it.번호)}번 정답"></td>
@@ -8442,6 +8815,8 @@ function examEditHtml(d) {
         <td><select data-f="과목" aria-label="${esc(it.번호)}번 과목">${pickOptions(withCur(d.평가 === UPDOWN_TEST ? udTerms() : HS_SUBJECTS, it.과목), it.과목, '과목')}</select></td>
         <td data-unit-cell>${unitPicker(it)}</td>
         <td><select data-f="난이도" aria-label="${esc(it.번호)}번 난이도">${pickOptions(EXAM_LEVELS, it.난이도, '–')}</select></td>
+        ${d.평가 === UPDOWN_TEST ? `<td><input type="text" data-f="메모" value="${esc(it.메모)}" placeholder="예: 시계 바늘이 이루는 각" aria-label="${esc(it.번호)}번 문제 한 줄"></td>
+        <td><input type="text" class="it-study" data-f="학습" value="${esc(it.학습)}" placeholder="예: 큰 수 자리값 표 그려 0 개수 세기" aria-label="${esc(it.번호)}번 틀리면 공부할 것"></td>` : ''}
       </tr>`).join('')}</tbody>
     </table></div>
     <div class="entry-foot">
@@ -8497,7 +8872,7 @@ async function saveExam() {
     만점: d.평가 === UPDOWN_TEST ? '100' : String(sum), 공개: (old && old.공개) || '', 평균: String(d.평균 || '').trim(), 표준편차: String(d.표준편차 || '').trim(),
     등급컷: cuts.join(' '), 메모: d.메모, 만든이: (old && old.만든이) || meName() || '원장', 입력시각: stamp };
   const items = d.items.map(it => ({ 시험ID: id, 번호: String(it.번호), 정답: String(it.정답 || '').trim(), 배점: String(Number(it.배점)),
-    과목: it.과목 || '', 단원: String(it.단원 || '').trim(), 난이도: it.난이도 || '', 메모: it.메모 || '', 입력시각: stamp }));
+    과목: it.과목 || '', 단원: String(it.단원 || '').trim(), 난이도: it.난이도 || '', 메모: it.메모 || '', 학습: it.학습 || '', 입력시각: stamp }));
   // 시험 이름(월·평가·학년·과목)을 바꿨거나 문항 수를 줄였으면 옛 줄을 지운다
   const dropItems = (d.orig ? examItems(d.orig) : []).filter(o => d.orig !== id || Number(o.번호) > items.length).map(o => `${o.시험ID}|${o.번호}`);
   // 정오표가 있으면 새 배점으로 점수를 다시 계산한다 (만점이 바뀌면 100점 환산도 바뀌므로 모두)
