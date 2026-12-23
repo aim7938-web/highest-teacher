@@ -7356,9 +7356,23 @@ const MONTHLY_TYPES = ['수능모의고사', '지역 내신평가'];   // 고등
 // 업다운 테스트: 3개월에 한 번, 반 전체가 본다. 점수는 월간평가 시트에 평가='업다운'으로 쌓인다.
 const UPDOWN_TEST = '업다운';
 const isMonthlyKind = k => k === UPDOWN_TEST || MONTHLY_TYPES.includes(k);
+// 2026-12-23 원장님: 업다운도 시험지마다 정오표(틀린 번호)로 넣고 문항·단원을 분석한다.
+// 한 학생이 현행·선행 두 시험지를 보므로 월간평가에는 쌓지 않고, 점수는 100점으로 환산해 정오표에 둔다.
+const EXAM_TYPES = [...MONTHLY_TYPES, UPDOWN_TEST];
+const isExamKind = k => EXAM_TYPES.includes(k);
+const isUpdownExam = e => !!e && e.평가 === UPDOWN_TEST;
+const examPct = (e, got, full) => (isUpdownExam(e) ? score100(got, full) : got);   // 정오표에 넣을 점수
+const UD_GUBUN = ['현행', '선행'];
+const UD_LEVELS = ['기본', '응용', '심화'];
+// 업다운 시험지 학년: 단원 탭의 학기('5-1' → '초5-1', '중1-1')와 고등 과목
+const udGrades = () => [...new Set((DATA.단원 || []).map(u => String(u.학년학기 || '').trim()).filter(Boolean))]
+  .map(g => (/^\d/.test(g) ? `초${g}` : g)).concat(HS_SUBJECTS);
+// 문항의 '과목' 칸 = 단원 탭 학기 그대로('5-1') → 단원 고르기 목록이 그 학기 단원으로 나온다
+const udTerms = () => [...new Set((DATA.단원 || []).map(u => String(u.학년학기 || '').trim()).filter(Boolean))].concat(HS_SUBJECTS);
+const withCur = (list, v) => (v && !list.includes(v) ? [v, ...list] : list);
 // 평가 기록 탭 맨 위 단추 4개 (2026-10-21 원장님 요청). [값, 넓은 화면 이름, 좁은 화면 이름]
 const EVAL_KINDS = [['현행', '현행', '현행'], ['선행', '선행', '선행'],
-  ['수능모의고사', '수능 모의고사', '모의고사'], ['지역 내신평가', '지역 고등 내신기출', '내신기출']];
+  ['수능모의고사', '수능 모의고사', '모의고사'], ['지역 내신평가', '지역 고등 내신기출', '내신기출'], ['업다운', '업다운 테스트', '업다운']];
 const kindLabel = k => (EVAL_KINDS.find(([v]) => v === k) || [k, k === UPDOWN_TEST ? '업다운 테스트' : k])[1];
 // 점수 추이 그래프에는 고른 단추 것만 그린다 (선행 단추에는 변칙 시간표의 고등 테스트도 함께)
 const trendTypes = only => (only === '선행' ? ['선행', '고등'] : [only]);
@@ -7391,10 +7405,9 @@ function renderEvalView() {
   // 맨 윗줄: 평가 종류 4개. 그 아랫줄: 고른 평가 안에서 점수 입력 · 분석 보기
   // (모의고사·내신기출은 문항 분석과 시험 세팅도 그 안에 있다)
   const kind = scoreForm.kind;
-  const monthly = isMonthlyKind(kind) && kind !== UPDOWN_TEST;
+  const monthly = isExamKind(kind);
   $('evalKinds').innerHTML = EVAL_KINDS.map(([v, long, short]) =>
-    `<button type="button" data-eval-kind="${esc(v)}" aria-pressed="${kind === v}">${kind === v ? '✓ ' : ''}<span class="t-long">${esc(long)}</span><span class="t-short">${esc(short)}</span></button>`).join('')
-    + (kind === UPDOWN_TEST ? '<button type="button" aria-pressed="true">✓ 업다운 테스트</button>' : '');
+    `<button type="button" data-eval-kind="${esc(v)}" aria-pressed="${kind === v}">${kind === v ? '✓ ' : ''}<span class="t-long">${esc(long)}</span><span class="t-short">${esc(short)}</span></button>`).join('');
   // 원장실 [분석 보기]에서는 점수 입력·시험 세팅을 감춘다
   const views = [...(state.office ? [] : [['input', '점수 입력']]), ['analysis', '분석 보기'],
     ...(monthly ? [['items', '문항 분석'], ...(canExamSetup() && !state.office ? [['exams', '시험 세팅']] : [])] : [])];
@@ -7502,7 +7515,7 @@ function renderScoreEntry() {
 
   const kind = scoreForm.kind;
   // 수능 모의고사·지역 고등 내신기출은 시험을 고르고 학생마다 응시일을 적는다 (2026-10-21 원장님)
-  if (kind !== UPDOWN_TEST) return renderExamScore(kind);
+  if (isExamKind(kind)) return renderExamScore(kind);
   // 업다운 테스트 (반 전체, 3개월에 한 번)
   const month = date.slice(0, 7);
   const updown = true;
@@ -7553,6 +7566,43 @@ const markDay = r => String((r || {}).응시일 || '').trim();
 // 점수가 쌓이는 달 = 그 학생이 본 날의 달 (없으면 시험ID 앞 7자)
 const markIn = r => (markDay(r) || '').slice(0, 7) || markMonth(r);
 
+// 업다운 시험지를 학부모 앱에 보일지 (원장님·시험 세팅 권한, 2026-12-23)
+const udIsOpen = e => String((e || {}).공개 || '').trim().toUpperCase() === 'Y';
+function udOpenHtml(e) {
+  if (!isUpdownExam(e)) return '';
+  const same = allExams().filter(x => isUpdownExam(x) && examMonth(x) === examMonth(e));
+  const allOn = same.every(udIsOpen);
+  const on = udIsOpen(e);
+  return `<div class="exam-tools">
+      <span class="st-state${on ? '' : ' alarm'}">${on ? '✓ 학부모 앱에 공개 중' : '학부모 앱에는 아직 안 보입니다'}</span>
+      ${canExamSetup() ? `<button type="button" class="btn" data-ud-open="${esc(e.시험ID)}" data-on="${on ? '' : 'Y'}">${on ? '공개 끄기' : '이 시험 학부모 공개'}</button>
+        ${same.length > 1 ? `<button type="button" class="btn" data-ud-open-month="${esc(examMonth(e))}" data-on="${allOn ? '' : 'Y'}">${allOn ? '이번 회차 모두 끄기' : `이번 회차 ${same.length}개 모두 공개`}</button>` : ''}` : ''}
+    </div>
+    <p class="hint">공개하면 학부모 앱 [평가]에 그 학생의 점수 · 틀린 문항 · 단원별 득점 · 다시 볼 단원 · 같은 시험지 평균 · 반 결정(종합평가)이 보입니다. 현행·선행은 학생 줄의 <b>구분</b>으로 정합니다.</p>`;
+}
+async function setUdOpen(ids, on) {
+  const rows = ids.map(examById).filter(Boolean).map(e => Object.assign({}, e, { 공개: on }));
+  if (!rows.length) return;
+  try {
+    await ensureHeaders();
+    await remoteSaveNow('모의고사', rows, ['시험ID']);
+  } catch (err) { return toast(`시트 저장 실패: ${String((err && err.message) || err)}`); }
+  const keys = new Set(rows.map(r => r.시험ID));
+  DATA.모의고사 = (DATA.모의고사 || []).filter(e => !keys.has(e.시험ID)).concat(rows);
+  toast(`${rows.length}개 시험을 학부모 앱에 ${on ? '공개했습니다' : '안 보이게 했습니다'}`);
+  renderScoreEntry();
+}
+$('scoreEntry').addEventListener('click', e => {
+  const one = e.target.closest('[data-ud-open]');
+  if (one) return setUdOpen([one.dataset.udOpen], one.dataset.on);
+  const all = e.target.closest('[data-ud-open-month]');
+  if (all) {
+    const ids = allExams().filter(x => isUpdownExam(x) && examMonth(x) === all.dataset.udOpenMonth).map(x => x.시험ID);
+    if (all.dataset.on && !confirm(`이번 회차 업다운 시험 ${ids.length}개를 모두 학부모 앱에 공개할까요?`)) return;
+    setUdOpen(ids, all.dataset.on);
+  }
+});
+
 function renderExamScore(kind) {
   const exams = allExams().filter(e => e.평가 === kind).slice().sort(examOrder);
   const e = exams.find(x => x.시험ID === examUI.pick) || exams[0];
@@ -7580,7 +7630,7 @@ function renderExamScore(kind) {
     return;
   }
   const wrongMode = items.length && !examUI.scoreOnly;
-  const full = items.length ? pointSum(items) : 100;
+  const full = items.length && !isUpdownExam(e) ? pointSum(items) : 100;
   const line = r => {
     const s = DATA.학생.find(x => x.학생ID === r.학생ID) || { 이름: r.학생이름 };
     const missed = markMissed(r);
@@ -7588,11 +7638,12 @@ function renderExamScore(kind) {
     const last = allMonthly().filter(x => x.학생ID === r.학생ID && x.평가 === kind && monthlyScored(x) && x.월 < markIn(r))
       .sort((a, b) => b.월.localeCompare(a.월))[0];
     const input = wrongMode
-      ? `<input type="text" class="score wrongs" inputmode="decimal" autocomplete="off" data-wrong-sid="${esc(r.학생ID)}" data-exam="${esc(e.시험ID)}" value="${esc(missed ? '' : (wrongsOf(r).join(' ') || (markScored(r) ? '0' : '')))}" placeholder="${missed ? MISSED : '예: 7 12 21'}" aria-label="${esc(s.이름)} 틀린 번호"${missed ? ' disabled' : ''}>`
+      ? `<input type="text" class="score wrongs" inputmode="decimal" autocomplete="off" data-wrong-sid="${esc(r.학생ID)}" data-exam="${esc(e.시험ID)}" value="${esc(missed ? '' : (wrongsOf(r).join(' ') || (markScored(r) && (!isUpdownExam(e) || String(r.오답번호 || '').trim()) ? '0' : '')))}" placeholder="${missed ? MISSED : markScored(r) && !String(r.오답번호 || '').trim() ? `지금 ${r.점수}점 · 틀린 번호` : '예: 7 12 21'}" aria-label="${esc(s.이름)} 틀린 번호"${missed ? ' disabled' : ''}>`
       : `<input type="number" class="score" min="0" max="${full}" inputmode="numeric" data-wrong-sid="${esc(r.학생ID)}" data-exam="${esc(e.시험ID)}" data-raw="1" value="${esc(missed ? '' : (markScored(r) ? r.점수 : ''))}" placeholder="${missed ? MISSED : '점수'}" aria-label="${esc(s.이름)} 점수"${missed ? ' disabled' : ''}>`;
     return `<li data-wrong-row>
         <span class="score-name">${esc(s.이름)}<small>${esc((firstClassOf(s) || {}).반이름 || '반 없음')}</small></span>
         <input type="date" class="exam-day${day ? '' : ' warn'}" data-day-sid="${esc(r.학생ID)}" value="${esc(day)}" aria-label="${esc(s.이름)} 응시일">
+        ${isUpdownExam(e) ? `<select data-gubun-sid="${esc(r.학생ID)}" aria-label="${esc(s.이름)} 현행·선행">${pickOptions(UD_GUBUN, r.구분 || '', '구분')}</select>` : ''}
         ${input}
         <button type="button" class="btn miss${missed ? ' on' : ''}" data-miss-sid="${esc(r.학생ID)}" aria-pressed="${missed ? 'true' : 'false'}">결시</button>
         <span class="wrong-calc" data-wrong-calc></span>
@@ -7611,7 +7662,7 @@ function renderExamScore(kind) {
       : '점수를 그대로 넣습니다. 문항별 분석은 틀린 번호로 넣어야 나옵니다.'}
       <b>응시일</b>은 그 학생이 시험을 본 날입니다. 줄마다 따로 고칠 수 있고, 점수는 그 달 기록으로 쌓입니다.${cuts.length ? ' 등급컷이 있어 등급도 함께 계산됩니다.' : ''}</p>`;
   $('scoreEntry').innerHTML = mockWrap(card(esc(examTitle(e)), `${subText} · 배정 ${rows.length}명`,
-    `${pick ? `<div class="fields">${pick}</div>` : ''}<ul class="score-list">${rows.map(line).join('')}</ul>${foot}`));
+    `${pick ? `<div class="fields">${pick}</div>` : ''}${udOpenHtml(e)}<ul class="score-list">${rows.map(line).join('')}</ul>${foot}`));
   if (wrongMode) $('scoreEntry').querySelectorAll('[data-wrong-row]').forEach(updateWrongCalc);
 }
 
@@ -7631,6 +7682,8 @@ async function saveExamScores() {
     const day = (li.querySelector('[data-day-sid]') || {}).value || '';
     const missed = isMissBtnOn(input);
     let got = '', wrongText = String(was.오답번호 || '');
+    // 틀린 번호를 아직 안 넣은 줄은 들어 있던 점수를 그대로 둔다 (업다운: 시트 점수만 먼저 옮겨 둠)
+    if (!missed && input.value === '' && markScored(was)) got = String(was.점수);
     if (!missed && input.value !== '') {
       if (raw) {
         const n = Number(input.value);
@@ -7640,7 +7693,7 @@ async function saveExamScores() {
         const p = parseWrongs(input.value);
         const g = gradeExam(items, p ? p.nums : []);
         if (g.bad.length) { input.focus(); return toast(`확인 필요: ${nameOf(sid)} ${g.bad.join(', ')}번은 이 시험에 없습니다`); }
-        got = String(g.got);
+        got = String(examPct(e, g.got, g.full));
         wrongText = g.wrong.length ? g.wrong.join(' ') : '없음';
       }
     }
@@ -7653,12 +7706,13 @@ async function saveExamScores() {
       시험ID: e.시험ID, 월: month, 평가: e.평가, 학생ID: sid, 학생이름: nameOf(sid) || was.학생이름 || '',
       반ID: (firstClassOf(DATA.학생.find(s => s.학생ID === sid) || {}) || {}).반ID || was.반ID || '',
       오답번호: missed || got === '' ? '' : wrongText, 응시일: day,
+      ...(isUpdownExam(e) ? { 구분: (li.querySelector('[data-gubun-sid]') || {}).value || was.구분 || '' } : {}),
       점수: missed ? MISSED : got, 등급: missed || got === '' ? '' : gradeOf(cuts, Number(got)),
       입력자: meName(), 입력시각: stamp,
     }));
     const old = markIn(was);
     if (old && old !== month) dropMonthly.push(`${old}|${e.평가}|${sid}`);
-    if (missed || got !== '') {
+    if ((missed || got !== '') && !isUpdownExam(e)) {
       monthly.push({ 월: month, 평가: e.평가, 학생ID: sid, 학생이름: nameOf(sid),
         점수: missed ? MISSED : String(score100(Number(got), full)), 범위: '', 입력시각: stamp });
     }
@@ -7870,7 +7924,7 @@ async function saveScores() {
 // 분석 보기: 반별 표와 학생 점수 추이 그래프
 function renderEval() {
   // 수능 모의고사·지역 고등 내신기출은 반과 상관없이 '시험 본 학생'만 본다 (2026-10-21 원장님)
-  if (isMonthlyKind(scoreForm.kind) && scoreForm.kind !== UPDOWN_TEST) return renderExamEval(scoreForm.kind);
+  if (isExamKind(scoreForm.kind)) return renderExamEval(scoreForm.kind);
   const c = DATA.반.find(x => x.반ID === $('evalClass').value) || DATA.반[0];
   if (!c) return;
   $('evalClass').value = c.반ID;
@@ -8275,7 +8329,7 @@ function updateWrongCalc(li) {
   const gr = gradeOf(examCuts(examById(sel ? sel.value : input.dataset.exam)), g.got);
   const ex = examById(sel ? sel.value : input.dataset.exam);
   const sc = stdScore(ex, g.got);
-  out.textContent = `→ ${g.got}점${g.full !== 100 ? ` / ${g.full}` : ''}${sc ? ` · 표준 ${sc}` : ''}${gr ? ` · ${gr}등급` : ''}${g.wrong.length ? ` · ${g.wrong.length}개 틀림` : ' · 다 맞음'}`;
+  out.textContent = isUpdownExam(ex) ? `→ ${examPct(ex, g.got, g.full)}점 (${g.full}문항 중 ${g.got}개)${g.wrong.length ? ` · ${g.wrong.length}개 틀림` : ' · 다 맞음'}` : `→ ${g.got}점${g.full !== 100 ? ` / ${g.full}` : ''}${sc ? ` · 표준 ${sc}` : ''}${gr ? ` · ${gr}등급` : ''}${g.wrong.length ? ` · ${g.wrong.length}개 틀림` : ' · 다 맞음'}`;
 }
 $('scoreEntry').addEventListener('input', e => { const li = e.target.closest('[data-wrong-row]'); if (li) updateWrongCalc(li); });
 $('scoreEntry').addEventListener('change', e => {
@@ -8347,9 +8401,9 @@ function examEditHtml(d) {
     <div class="card-head"><h3>${d.orig ? '문항 고치기' : '새 시험'}<span class="count">${esc(String(d.시험이름 || '').trim() || examName(dMonth(d), d.평가, d.학년, d.과목))}</span></h3></div>
     <div class="fields">
       <label class="field full"><span>시험 이름</span><input type="text" data-ex="시험이름" value="${esc(d.시험이름)}" placeholder="예: 2026 고1 9월 모의고사 (비우면 응시한 달로 자동)"></label>
-      <label class="field"><span>평가</span><select data-ex="평가"${dis}>${pickOptions(MONTHLY_TYPES, d.평가)}</select></label>
-      <label class="field"><span>학년</span><select data-ex="학년"${dis}>${pickOptions(EXAM_GRADES, d.학년)}</select></label>
-      <label class="field"><span>선택과목 (고3만)</span><select data-ex="과목"${dis}>${pickOptions(HS_SUBJECTS, d.과목, '없음 (공통)')}</select></label>
+      <label class="field"><span>평가</span><select data-ex="평가"${dis}>${pickOptions(EXAM_TYPES, d.평가)}</select></label>
+      <label class="field"><span>학년</span><select data-ex="학년"${dis}>${pickOptions(withCur(d.평가 === UPDOWN_TEST ? udGrades() : EXAM_GRADES, d.학년), d.학년)}</select></label>
+      <label class="field"><span>${d.평가 === UPDOWN_TEST ? '단계' : '선택과목 (고3만)'}</span><select data-ex="과목"${dis}>${d.평가 === UPDOWN_TEST ? pickOptions(withCur(UD_LEVELS, d.과목), d.과목, '없음') : pickOptions(withCur(HS_SUBJECTS, d.과목), d.과목, '없음 (공통)')}</select></label>
       <label class="field"><span>문항 수</span><input type="number" min="1" max="60" inputmode="numeric" data-ex="문항수" value="${d.items.length}"></label>
       <label class="field"><span>전국 평균</span><input type="number" step="0.1" min="0" data-ex="평균" value="${esc(d.평균)}" placeholder="예: 52.3"></label>
       <label class="field"><span>표준편차</span><input type="number" step="0.1" min="0" data-ex="표준편차" value="${esc(d.표준편차)}" placeholder="예: 19.8"></label>
@@ -8385,7 +8439,7 @@ function examEditHtml(d) {
         <td><b>${esc(it.번호)}</b></td>
         <td><input type="text" class="it-ans" data-f="정답" value="${esc(it.정답)}" aria-label="${esc(it.번호)}번 정답"></td>
         <td><input type="number" class="it-pt" min="0" max="10" inputmode="numeric" data-f="배점" value="${esc(it.배점)}" aria-label="${esc(it.번호)}번 배점"></td>
-        <td><select data-f="과목" aria-label="${esc(it.번호)}번 과목">${pickOptions(HS_SUBJECTS, it.과목, '과목')}</select></td>
+        <td><select data-f="과목" aria-label="${esc(it.번호)}번 과목">${pickOptions(withCur(d.평가 === UPDOWN_TEST ? udTerms() : HS_SUBJECTS, it.과목), it.과목, '과목')}</select></td>
         <td data-unit-cell>${unitPicker(it)}</td>
         <td><select data-f="난이도" aria-label="${esc(it.번호)}번 난이도">${pickOptions(EXAM_LEVELS, it.난이도, '–')}</select></td>
       </tr>`).join('')}</tbody>
@@ -8440,7 +8494,7 @@ async function saveExam() {
   const exam = { 시험ID: id, 월: month, 평가: d.평가, 학년: d.학년, 과목: d.과목,
     시험이름: String(d.시험이름 || '').trim() || examName(month, d.평가, d.학년, d.과목),
     시행일: '', 문항수: String(d.items.length),
-    만점: String(sum), 평균: String(d.평균 || '').trim(), 표준편차: String(d.표준편차 || '').trim(),
+    만점: d.평가 === UPDOWN_TEST ? '100' : String(sum), 공개: (old && old.공개) || '', 평균: String(d.평균 || '').trim(), 표준편차: String(d.표준편차 || '').trim(),
     등급컷: cuts.join(' '), 메모: d.메모, 만든이: (old && old.만든이) || meName() || '원장', 입력시각: stamp };
   const items = d.items.map(it => ({ 시험ID: id, 번호: String(it.번호), 정답: String(it.정답 || '').trim(), 배점: String(Number(it.배점)),
     과목: it.과목 || '', 단원: String(it.단원 || '').trim(), 난이도: it.난이도 || '', 메모: it.메모 || '', 입력시각: stamp }));
@@ -8455,7 +8509,7 @@ async function saveExam() {
   const base = examMarks().filter(r => r.시험ID === (d.orig || id));
   const re = base.filter(markScored).map(r => {
     const g = gradeExam(items, wrongsOf(r));
-    return Object.assign({}, r, { 시험ID: id, 월: month, 점수: String(g.got), 등급: gradeOf(cuts, g.got), _100: String(score100(g.got, g.full)) });
+    return Object.assign({}, r, { 시험ID: id, 월: month, 점수: String(examPct(exam, g.got, g.full)), 등급: gradeOf(cuts, g.got), _100: String(score100(g.got, g.full)) });
   }).filter(r => {
     if (moved || fullChanged || cutChanged) return true;
     const was = examMarks().find(x => x.시험ID === id && x.학생ID === r.학생ID) || {};
@@ -8465,7 +8519,7 @@ async function saveExam() {
   const reMissed = moved ? base.filter(r => !markScored(r)).map(r => Object.assign({}, r, { 시험ID: id, 월: month, 입력시각: stamp })) : [];
   const dropMarks = moved ? base.map(r => `${d.orig}|${r.학생ID}`) : [];
   const dropMonthly = moved && oldMonth !== month ? base.filter(markScored).map(r => `${oldMonth}|${d.평가}|${r.학생ID}`) : [];
-  const monthly = re.map(r => ({ 월: month, 평가: d.평가, 학생ID: r.학생ID, 학생이름: r.학생이름, 점수: r._100, 범위: '', 입력시각: stamp }));
+  const monthly = d.평가 === UPDOWN_TEST ? [] : re.map(r => ({ 월: month, 평가: d.평가, 학생ID: r.학생ID, 학생이름: r.학생이름, 점수: r._100, 범위: '', 입력시각: stamp }));
   re.forEach(r => { delete r._100; r.입력시각 = stamp; });
   try {
     await ensureHeaders();   // 새 탭(모의고사·시험문항)이 시트에 없으면 만든다
@@ -8520,22 +8574,22 @@ function stuSheetHtml(e, x, items) {
   const prev = examMarks().filter(m => m.학생ID === r.학생ID && m.평가 === e.평가 && markScored(m) && markMonth(m) < examMonth(e))
     .sort((a, b) => markMonth(b).localeCompare(markMonth(a)))[0];
   const now100 = score100(g.got, g.full);
-  const prev100 = prev ? score100(Number(prev.점수), pointSum(examItems(prev.시험ID)) || 100) : null;
+  const prev100 = prev ? (isUpdownExam(prev) ? Number(prev.점수) : score100(Number(prev.점수), pointSum(examItems(prev.시험ID)) || 100)) : null;
   const diff = prev100 == null ? '–' : now100 - prev100 > 0 ? `+${now100 - prev100}` : String(now100 - prev100);
   const w = weakUnits(r.학생ID, examMonth(e));
   const cls = (DATA.반.find(c => classIds(s.반ID).includes(c.반ID)) || {}).반이름 || '';
   const unitRows = Object.entries(units).map(([k, v]) => {
-    const weak = v.max >= WEAK_MIN_POINT && v.got / v.max < WEAK_RATE;
+    const weak = v.max >= (isUpdownExam(e) ? 3 : WEAK_MIN_POINT) && v.got / v.max < WEAK_RATE;   // 업다운은 1문항 1점이라 3문항부터
     return `<tr${weak ? ' class="weak-row"' : ''}><td>${esc(unitName(k))}${weak ? '<span class="weak-tag">보충</span>' : ''}</td>
       <td class="left">${bar(v.got, v.max)}<b>${v.got}</b> / ${v.max}</td><td>${v.wrong.length ? v.wrong.map(n => `${n}번`).join(', ') : '–'}</td></tr>`;
   }).join('');
   return `<section class="card eval-card stu-sheet">
     <div class="card-head"><h3>${esc(s.이름)} · ${esc(examTitle(e))}<span class="count">${esc(cls)}</span></h3></div>
     <div class="sheet-nums">
-      <div><span>점수</span><strong>${g.got}</strong><small>/ ${g.full}점${(() => { const gr = gradeOf(examCuts(e), g.got); return gr ? ` · ${gr}등급` : ''; })()}</small></div>
+      <div><span>점수</span><strong>${isUpdownExam(e) ? examPct(e, g.got, g.full) : g.got}</strong><small>${isUpdownExam(e) ? ` · ${g.full}문항 중 ${g.got}개` : `/ ${g.full}점`}${(() => { const gr = gradeOf(examCuts(e), g.got); return gr ? ` · ${gr}등급` : ''; })()}</small></div>
       ${hasNorm(e) ? `<div><span>표준점수</span><strong>${stdScore(e, g.got)}</strong><small>전국 평균 ${esc(e.평균)} · 편차 ${esc(e.표준편차)}</small></div>` : ''}
       <div><span>지난번 대비</span><strong>${diff}</strong><small>${prev ? `${fmtMonth(markMonth(prev))} ${esc(examWho(examById(prev.시험ID) || {}))}` : '첫 기록'}</small></div>
-      <div><span>되찾을 수 있는 점수</span><strong>${g.easyLost}</strong><small>2·3점 문항 ${g.easy.length}개</small></div>
+      ${isUpdownExam(e) ? '' : `<div><span>되찾을 수 있는 점수</span><strong>${g.easyLost}</strong><small>2·3점 문항 ${g.easy.length}개</small></div>`}
       <div><span>틀린 문항</span><strong>${g.wrong.length}</strong><small>개 / ${items.length}문항</small></div>
     </div>
     <p class="sc-line"><b>틀린 번호</b> ${g.wrong.length ? g.wrong.map(n => `${n}번(${g.pt(n)}점)`).join(', ') : '없음 · 다 맞았습니다'}</p>
@@ -8594,7 +8648,7 @@ function renderItems() {
   });
   const hard = stat.filter(t => t.right < n).sort((a, b) => a.rate - b.rate || Number(b.it.배점) - Number(a.it.배점) || a.no - b.no).slice(0, 8);
   const summary = `<section class="card eval-card">
-    <div class="card-head"><h3>${esc(examTitle(e))}<span class="count">${esc(who)} · ${items.length}문항 · ${pointSum(items)}점 만점</span></h3></div>
+    <div class="card-head"><h3>${esc(examTitle(e))}<span class="count">${esc(who)} · ${items.length}문항 · ${isUpdownExam(e) ? '100점 환산' : `${pointSum(items)}점 만점`}</span></h3></div>
     <div class="sheet-nums">
       <div><span>응시</span><strong>${n}</strong><small>명${missed.length ? ` · 결시 ${missed.length}명` : ''}</small></div>
       <div><span>우리 평균</span><strong>${avg}</strong><small>점 (선생님만 봄)${hasNorm(e) ? ` · 전국 ${esc(e.평균)}점` : ''}</small></div>
