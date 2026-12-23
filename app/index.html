@@ -771,6 +771,8 @@
   .notices, .upcoming, .ev-list { list-style: none; margin: 0; padding: 0; }
   .notices > li + li, .upcoming > li + li, .ev-list > li + li { border-top: 1px solid var(--line); }
   /* 회의 기록 */
+  .meet-see { display: inline-block; margin: 5px 0; padding: 3px 9px; border-radius: 8px; font-size: 13px; font-weight: 700; background: #E8F5EC; color: #1B6B3A; }
+  .meet-see.many { background: #FFF1DC; color: #8A4B00; }
   .wrap-seg { flex-wrap: wrap; }
   .todo-card { margin-bottom: 12px; }
   .todo-list { margin: 4px 0 0; padding-left: 20px; }
@@ -7260,12 +7262,16 @@ function renderMeeting() {
   const shown = q ? list.filter(m => ['제목', '내용', '할일', '참석자', '작성자', '날짜']
     .some(k => String(m[k] || '').toLowerCase().includes(q))) : list;
   if (q) $('meetingCount').textContent = `검색 ${shown.length}건 / 모두 ${list.length}건`;
+  // 볼 수 있는 사람 (2026-12-24 원장님): 서버가 권한 표로 계산해 준 이름 (loadAll 회의보는사람)
+  const see = [...new Set((DATA.회의보는사람 || []).map(a => a.역할 === '원장' ? (a.이름 === '원장' ? '원장님' : `${a.이름} (원장)`) : `${a.이름} 선생님`))];
+  const seeHtml = see.length ? `<div class="meet-see${see.length > 1 ? ' many' : ''}">${see.length > 1 ? '👥' : '🔒'} 볼 수 있는 사람 : ${esc(see.join(' · '))}</div>` : '';
   $('meetingList').innerHTML = q && !shown.length ? `<p class="empty">'${esc(meetQuery.trim())}'이(가) 들어간 회의 기록이 없습니다.</p>`
     : shown.length ? shown.map(m => `<article class="meet-item">
       <div class="meet-head">
         <strong>${esc(m.제목 || '회의')}</strong>
         <span class="st-state">${shortDate(m.날짜)}${m.작성자 ? ` · ${esc(m.작성자)}` : ''}</span>
       </div>
+      ${seeHtml}
       ${m.참석자 ? `<div class="meet-who">${String(m.참석자).split(',').filter(Boolean)
         .map(n => `<span class="tag">${esc(n.trim())}</span>`).join('')}</div>` : ''}
       <p class="meet-text">${esc(m.내용 || '')}</p>
