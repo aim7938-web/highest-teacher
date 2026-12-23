@@ -1009,6 +1009,9 @@
   .uds-grid span { text-align: center; border-radius: 6px; padding: 3px 0; font-size: 11px; background: #E3F0EE; color: #1E5450; line-height: 1.15; }
   .uds-grid span i { display: block; font-style: normal; font-size: 13px; font-weight: 700; }
   .uds-grid span.x { background: #FCEEEF; color: #D71920; }
+  .uds-grid span small { display: block; font-size: 10px; color: #68736F; font-weight: 400; }
+  .uds-rx li .rt { display: inline-block; margin-left: 6px; font-size: 11.5px; color: #68736F; }
+  .uds-rx li .rt.hi { color: #D71920; font-weight: 700; }
   .uds h5 { margin: 14px 0 6px; font-size: 14px; color: #1E5450; }
   .uds-t { width: 100%; border-collapse: collapse; font-size: 13px; }
   .uds-t td { padding: 5px 4px; border-bottom: 1px solid #EEF3F2; vertical-align: middle; }
@@ -7849,7 +7852,7 @@ function udsAdvice(x) {
       <ul>${u.틀린.map(n => {
         const it = itOf(n);
         const point = String(it.학습 || '').trim();
-        return `<li><b>${n}번</b>${it.난이도 ? `<span class="lv">${udsEsc(it.난이도)}</span>` : ''}${it.메모 ? `<span class="q">${udsEsc(it.메모)}</span>` : ''}${point ? `<span class="p">→ ${udsEsc(point)}</span>` : ''}</li>`;
+        return `<li><b>${n}번</b>${it.난이도 ? `<span class="lv">${udsEsc(it.난이도)}</span>` : ''}${it.메모 ? `<span class="q">${udsEsc(it.메모)}</span>` : ''}${it.정답률 === '' || it.정답률 == null ? '' : `<span class="rt${it.정답률 >= 70 ? ' hi' : ''}">우리 학원 정답률 ${it.정답률}%${it.정답률 >= 70 ? ' · 친구들이 많이 맞힌 문항' : it.정답률 < 40 ? ' · 어려웠던 문항' : ''}</span>`}${point ? `<span class="p">→ ${udsEsc(point)}</span>` : ''}</li>`;
       }).join('')}</ul>
       ${tip ? `<dl>
         <dt>꼭 알아야 할 것</dt><dd>${udsEsc(tip.핵심)}</dd>
@@ -7886,7 +7889,8 @@ function udsPaper(x) {
   }
   const grid = `<div class="uds-grid" aria-label="문항별 정답">${x.문항.map(it => {
       const bad = wrong.has(Number(it.번호));
-      return `<span class="${bad ? 'x' : 'o'}" title="${udsEsc(it.단원)}${it.난이도 ? ` · ${udsEsc(it.난이도)}` : ''}">${udsEsc(it.번호)}<i>${bad ? '✕' : '○'}</i></span>`;
+      const rt = it.정답률 === '' || it.정답률 == null ? '' : `<small>${it.정답률}%</small>`;
+      return `<span class="${bad ? 'x' : 'o'}" title="${udsEsc(it.단원)}${it.난이도 ? ` · ${udsEsc(it.난이도)}` : ''}${rt ? ` · 우리 학원 정답률 ${it.정답률}%` : ''}">${udsEsc(it.번호)}<i>${bad ? '✕' : '○'}</i>${rt}</span>`;
     }).join('')}</div>`;
   const levels = t.levels.length ? `<h5>난이도별</h5><table class="uds-t">${t.levels.map(l => `<tr>
       <td>${udsEsc(l.난이도)}</td><td>${udsBar(l.맞음, l.문항)}${l.맞음} / ${l.문항}</td><td class="w">${l.틀린.length ? udsNums(l.틀린) : '–'}</td></tr>`).join('')}</table>` : '';
@@ -7894,7 +7898,8 @@ function udsPaper(x) {
       const weak = t.weak.includes(u);
       return `<tr${weak ? ' class="weak"' : ''}><td>${udsEsc(u.단원)}${weak ? '<em>다시 보기</em>' : ''}</td><td>${udsBar(u.맞음, u.문항)}${u.맞음} / ${u.문항}</td><td class="w">${u.틀린.length ? udsNums(u.틀린) : '–'}</td></tr>`;
     }).join('')}</table>`;
-  return `<section class="uds-paper">${head}${scoreBox}${grid}${levels}${units}
+  const rateNote = x.정답률인원 ? `<p class="uds-note">칸 아래 %는 이 시험지를 본 우리 학원 학생 ${x.정답률인원}명 중 그 문항을 맞힌 비율(정답률)입니다.</p>` : '';
+  return `<section class="uds-paper">${head}${scoreBox}${grid}${rateNote}${levels}${units}
     ${udsAdvice(x)}
     ${x.코멘트 ? udsComment(x) : ''}
   </section>`;
@@ -7975,9 +7980,11 @@ function udRoundOf(sid, month) {
       }
     }
     const same = marks.filter(r => r.시험ID === e.시험ID && markScored(r)).map(r => Number(r.점수)).filter(n => isFinite(n));
+    const rt = itemRates(e.시험ID);
     papers.push({ 시험ID: e.시험ID, 구분, 시험이름: e.시험이름 || examTitle(e), 범위: e.메모 || '', 문항수: its.length || Number(e.문항수) || 0,
       점수, 정오표, 틀린, 공개: udIsOpen(e),
-      문항: its.map(it => ({ 번호: Number(it.번호), 단원: it.단원 || '', 난이도: it.난이도 || '', 메모: it.메모 || '', 학습: it.학습 || '' })),
+      문항: its.map(it => ({ 번호: Number(it.번호), 단원: it.단원 || '', 난이도: it.난이도 || '', 메모: it.메모 || '', 학습: it.학습 || '', 정답률: rt.ok ? rt.rate[Number(it.번호)] : '' })),
+      정답률인원: rt.ok ? rt.n : 0,
       평균: same.length >= 3 ? Math.round(same.reduce((a, b) => a + b, 0) / same.length) : '',
       코멘트: String(m.코멘트 || '') });
   });
@@ -8949,6 +8956,14 @@ function deleteExam(id) {
 
 // ── 문항 분석 (AI 비용 없이 앱이 계산) ──
 // 학생 한 명 분석지: 점수 · 지난번 대비 · 되찾을 점수 · 단원별 득점/배점 · 최근 3회 누적 약한 단원
+// 문항별 우리 학원 정답률 (2026-12-23 원장님): 같은 시험에서 틀린 번호까지 넣은 학생 기준, 3명 이상일 때만 ok
+const RATE_MIN = 3;
+function itemRates(id) {
+  const ms = examMarks().filter(r => r.시험ID === id && markScored(r) && String(r.오답번호 || '').trim()).map(r => wrongsOf(r).map(Number));
+  const rate = {};
+  examItems(id).forEach(it => { const no = Number(it.번호); rate[no] = ms.length ? Math.round(ms.filter(w => !w.includes(no)).length / ms.length * 100) : ''; });
+  return { n: ms.length, ok: ms.length >= RATE_MIN, rate };
+}
 function stuSheetHtml(e, x, items) {
   const { r, s, g } = x;
   const units = unitTally(r);
@@ -8973,7 +8988,8 @@ function stuSheetHtml(e, x, items) {
       ${isUpdownExam(e) ? '' : `<div><span>되찾을 수 있는 점수</span><strong>${g.easyLost}</strong><small>2·3점 문항 ${g.easy.length}개</small></div>`}
       <div><span>틀린 문항</span><strong>${g.wrong.length}</strong><small>개 / ${items.length}문항</small></div>
     </div>
-    <p class="sc-line"><b>틀린 번호</b> ${g.wrong.length ? g.wrong.map(n => `${n}번(${g.pt(n)}점)`).join(', ') : '없음 · 다 맞았습니다'}</p>
+    ${(() => { const rt = itemRates(e.시험ID); const rs = n => (rt.ok ? ` · 정답률 ${rt.rate[n]}%` : '');
+      return `<p class="sc-line"><b>틀린 번호</b> ${g.wrong.length ? g.wrong.map(n => `${n}번(${g.pt(n)}점${rs(n)})`).join(', ') : '없음 · 다 맞았습니다'}</p>${rt.ok ? `<p class="hint">정답률 = 이 시험을 본 우리 학원 학생 ${rt.n}명 중 그 문항을 맞힌 비율</p>` : ''}`; })()}
     ${g.easy.length ? `<p class="sc-line"><b>먼저 되찾을 문항</b> ${g.easy.map(n => `${n}번`).join(', ')} — 2·3점 문항이라 실수·기본 개념 점검으로 되찾을 수 있습니다</p>` : ''}
     <h4 class="sub-title">단원별 득점 / 배점</h4>
     <div class="table-scroll"><table class="eval-table unit-table"><thead><tr><th>단원</th><th>득점 / 배점</th><th>틀린 번호</th></tr></thead><tbody>${unitRows}</tbody></table></div>
