@@ -380,6 +380,15 @@
   .eval-table small { display: block; font-size: 11px; color: var(--sub); }
   .seg { display: flex; gap: 4px; }
   .seg button { min-width: 64px; min-height: 40px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--sub); white-space: nowrap; }
+  /* 학원채점 (2026-12-24) */
+  .gr-item { border-top: 1px solid var(--line); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .gr-item > div:first-child { flex: 1 1 260px; min-width: 0; }
+  .gr-item small { display: block; color: var(--sub); font-size: 13px; }
+  .gr-item .gr-hard { color: #D71920; font-weight: 700; }
+  .gr-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #officeSubs { flex-wrap: wrap; }   /* 단추가 늘어 휴대폰에서 화면 밖으로 넘쳤다 */
+  #gradingBody > .seg { flex-wrap: wrap; margin: 12px 0; }
+  @media (max-width: 540px) { .gr-act .btn.small { min-height: 44px; min-width: 64px; } }
   /* 특강 신청 현황 (2026-11-18) */
   .sp-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
   .sp-sum div { background: var(--tint); color: var(--on-tint); border-radius: 10px; padding: 6px 12px; font-size: 13px; }
@@ -1046,6 +1055,17 @@
   .uds-cm { margin-top: 12px; border-left: 4px solid #916D24; background: #FFF8EC; border-radius: 8px; padding: 4px 12px 8px; }
   .uds-cm h5 { color: #916D24; }
   .uds-cm p { margin: 0; font-size: 14px; line-height: 1.6; }
+  .uds-sim { margin-top: 14px; border: 1px solid #DCE6E4; border-radius: 10px; padding: 4px 12px 10px; }
+  .uds-sim[hidden] { display: none; }
+  .uds-sim p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+  .uds-sim-b { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .uds-sim button, .uds-sim-go { display: inline-block; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border: 1px solid #2C7A75; border-radius: 8px; background: #2C7A75; color: #fff; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .uds-sim-b button { flex: 1 1 150px; }
+  .uds-sim button.sub { background: #fff; color: #1E5450; }
+  .uds-sim button:disabled { opacity: .55; cursor: default; }
+  .uds-sim-out:empty { display: none; }
+  .uds-sim-out .uds-sim-go { margin-top: 6px; }
+  @media print { .uds-sim { display: none; } }
   .uds-foot { margin: 0; padding: 10px 16px 14px; font-size: 12px; color: #68736F; }
   @media (max-width: 540px) { .uds-grid { grid-template-columns: repeat(6, 1fr); } .uds-big { min-width: 78px; height: 78px; } .uds-big strong { font-size: 25px; } }
   .ud-pad { flex-basis: 100%; display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; margin: 2px 0 4px; }
@@ -1103,6 +1123,7 @@
       <button type="button" role="tab" id="tab-setup" data-tab="setup" aria-controls="view-setup" aria-selected="false" class="director" hidden><span class="t-long">반 설정</span><span class="t-short">반</span><span class="dir-mark">원장</span></button>
       <button type="button" role="tab" id="tab-books" data-tab="books" aria-controls="view-books" aria-selected="false" class="director" hidden><span class="t-long">교재 설정</span><span class="t-short">교재</span><span class="dir-mark">원장</span></button>
       <button type="button" role="tab" id="tab-orders" data-tab="orders" aria-controls="view-orders" aria-selected="false" class="director" hidden><span class="t-long">교재 주문</span><span class="t-short">주문</span><span class="dir-mark">원장</span></button>
+      <button type="button" role="tab" id="tab-grading" data-tab="grading" aria-controls="view-grading" aria-selected="false" class="director" hidden><span class="t-long">학원채점</span><span class="t-short">채점</span><span class="dir-mark">원장</span></button>
       <button type="button" role="tab" id="tab-week" data-tab="week" aria-controls="view-week" aria-selected="false" class="director" hidden><span class="t-long">주간 진도</span><span class="t-short">주간</span><span class="dir-mark">원장</span></button>
       <button type="button" role="tab" id="tab-hwplan" data-tab="hwplan" aria-controls="view-hwplan" aria-selected="false" class="director" hidden><span class="t-long">과제 관리</span><span class="t-short">과제</span><span class="dir-mark">원장</span></button>
       <button type="button" role="tab" id="tab-updown" data-tab="updown" aria-controls="view-updown" aria-selected="false" class="director" hidden><span class="t-long">종합평가</span><span class="t-short">종합</span><span class="dir-mark">원장</span></button>
@@ -1346,12 +1367,18 @@
 
   <!-- 선생님 과제 관리 — 내가 지정한 학생의 밀린 과제를 교재·쪽수로 쪼갠다 (2026-11-09) -->
   <section id="view-hwcare" role="tabpanel" aria-labelledby="tab-hwcare" hidden>
+    <div id="gradingMini"></div>
     <div id="hwcareBody"></div>
   </section>
 
   <!-- 특강 신청 현황 — 학부모 앱에서 신청한 겨울특강 (2026-11-18) -->
   <section id="view-special" role="tabpanel" aria-labelledby="tab-special" hidden>
     <div id="specialBody"><p class="hint">특강 신청 현황을 불러오는 중입니다…</p></div>
+  </section>
+
+  <!-- 학원채점 — 학부모 앱 신청 명단에서 달마다 10명 이내 선정 (2026-12-24) -->
+  <section id="view-grading" role="tabpanel" aria-labelledby="tab-office" hidden>
+    <div id="gradingBody"></div>
   </section>
 
   <section id="view-orders" role="tabpanel" aria-labelledby="tab-office" hidden>
@@ -2087,11 +2114,11 @@ let obView = 'observe';  // observe(관찰 필요) / hw(과제 안 함)
 // 원장실은 로그인한 역할로 연다. 따로 원장 코드는 없다.
 // [설정] 반 설정·교재 설정 / [관리] 분석 보기·관찰 필요·상담 일지·종합평가 / [회의] 회의 기록
 // 반 설정·교재 설정·종합평가·회의 기록은 원장실에서만, 나머지는 선생님 탭의 화면을 그대로 같이 쓴다.
-const OFFICE_TABS = ['setup', 'assign', 'place', 'books', 'orders', 'updown', 'meeting', 'reports', 'students', 'links', 'perm', 'week', 'hwplan'];
+const OFFICE_TABS = ['setup', 'assign', 'place', 'books', 'orders', 'updown', 'meeting', 'reports', 'students', 'links', 'perm', 'week', 'hwplan', 'grading'];
 const OFFICE_GROUPS = [
   // 담임 배정(['assign', '담임 배정'])은 헷갈린다고 하셔서 당분간 뺐다. 다시 쓰려면 여기 되돌리면 된다
   ['설정', [['setup', '반 설정'], ['place', '학생 배정'], ['books', '교재 설정'], ['students', '+ 새 학생 추가'], ['links', '학부모 링크'], ['perm', '권한']]],
-  ['관리', [['analysis', '분석 보기'], ['week', '주간 진도'], ['requests', '상담 요청'], ['orders', '교재 주문'], ['observe', '관찰 필요'], ['hwplan', '과제 관리'], ['hwspecial', '특별관리'],['counsel', '상담 일지'], ['updown', '종합평가']]],
+  ['관리', [['analysis', '분석 보기'], ['week', '주간 진도'], ['requests', '상담 요청'], ['orders', '교재 주문'], ['grading', '학원채점'], ['observe', '관찰 필요'], ['hwplan', '과제 관리'], ['hwspecial', '특별관리'],['counsel', '상담 일지'], ['updown', '종합평가']]],
   ['회의', [['meeting', '회의 기록'], ['reports', '선생님 보고']]],
 ];
 const officeView = sub => sub === 'analysis' ? 'eval' : sub === 'hwspecial' ? 'hwplan' : sub;   // 특별관리 = 과제 관리 화면의 특별관리 부분   // 분석 보기 = 평가 기록 화면의 분석 부분만
@@ -7913,13 +7940,167 @@ function udsPaper(x) {
   const rateNote = x.정답률인원 ? `<p class="uds-note">칸 아래 %는 이 시험지를 본 우리 학원 학생 ${x.정답률인원}명 중 그 문항을 맞힌 비율(정답률)입니다.</p>` : '';
   return `<section class="uds-paper">${head}${scoreBox}${grid}${rateNote}${levels}${units}
     ${udsAdvice(x)}
+    ${simBox(x)}
     ${x.코멘트 ? udsComment(x) : ''}
   </section>`;
 }
 function udsComment(x) {
   return `<div class="uds-cm"><h5>선생님 한마디</h5><p>${udsEsc(x.코멘트).replace(/\n/g, '<br>')}</p></div>`;
 }
+// ── 오답 유사문제 PDF (2026-12-24 원장님: 틀린 문항마다 유사문제 3개를 학부모가 내려받아 풀게) ──
+// 이 묶음도 Staff.html·Parent.html에 똑같이 둔다. 문제 그림은 공개 저장소 highest-parent의 similar/ (만드는 법: 유사문제 폴더).
+// 학생 이름은 이 기기에서 PDF를 만들 때만 들어가고 밖으로 나가지 않는다.
+const SIM_URL = 'https://aim7938-web.github.io/highest-parent/similar/';
+const SIM_PAPERS = {};   // 시험ID → 지금 화면에 그린 시험지
+let SIM_INDEX = null;
+function simIndex() {
+  if (!SIM_INDEX) SIM_INDEX = fetch(SIM_URL + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(e => { SIM_INDEX = null; throw e; });
+  return SIM_INDEX;
+}
+function simBox(x) { return x.시험ID && (x.틀린 || []).length ? `<div class="uds-sim" data-sim-box="${udsEsc(x.시험ID)}" hidden></div>` : ''; }
+function simSplit(x, e) {
+  const nos = (x.틀린 || []).map(Number).sort((a, b) => a - b);
+  return { ok: nos.filter(n => e.q[n]), wait: nos.filter(n => !e.q[n]) };
+}
+// 준비된 시험지에만 단추가 나온다
+function simFill() {
+  simIndex().then(idx => document.querySelectorAll('[data-sim-box]').forEach(box => {
+    const id = box.dataset.simBox, e = idx[id], x = SIM_PAPERS[id];
+    if (!e || !x || !box.hidden) return;
+    const s = simSplit(x, e);
+    if (!s.ok.length) return;
+    box.innerHTML = `<h5>오답 유사문제</h5>
+      <p>틀린 ${s.ok.length}문항마다 비슷한 문제 3개씩, 모두 ${s.ok.length * 3}문제입니다. 내려받아 인쇄해서 풀어 보세요.</p>
+      <div class="uds-sim-b"><button type="button" data-sim="q" data-sim-id="${udsEsc(id)}">문제지 받기 (PDF)</button><button type="button" class="sub" data-sim="a" data-sim-id="${udsEsc(id)}">정답·풀이 받기 (PDF)</button></div>
+      ${s.wait.length ? `<p class="uds-note">${udsNums(s.wait)}은 유사문제를 아직 준비하고 있습니다.</p>` : ''}
+      <p class="uds-sim-out" role="status"></p>`;
+    box.hidden = false;
+  })).catch(() => {});
+}
+function simImage(src) {
+  return new Promise((ok, no) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => ok(im);
+    im.onerror = () => no(new Error('문제 그림을 받지 못했습니다'));
+    im.src = src;
+  });
+}
+// JPEG 쪽들을 A4 PDF 하나로 묶는다
+function simPdf(pages, w, h) {
+  const enc = new TextEncoder(), parts = [], at = [];
+  let len = 0;
+  const put = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, body) => { at[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+  put('%PDF-1.4\n');
+  obj(1, () => put('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2, () => put(`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((p, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`));
+  pages.forEach((jpg, i) => {
+    const n = 3 + i * 3, draw = 'q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    obj(n, () => put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${n + 1} 0 R>>>>/Contents ${n + 2} 0 R>>`));
+    obj(n + 1, () => { put(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`); put(jpg); put('\nendstream'); });
+    obj(n + 2, () => put(`<</Length ${draw.length}>>stream\n${draw}\nendstream`));
+  });
+  const start = len, count = 3 + pages.length * 3;
+  put(`xref\n0 ${count}\n0000000000 65535 f \n`);
+  for (let n = 1; n < count; n++) put(`${String(at[n]).padStart(10, '0')} 00000 n \n`);
+  put(`trailer<</Size ${count}/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function simMake(id, kind, say) {
+  const x = SIM_PAPERS[id], e = (await simIndex())[id], nos = simSplit(x, e).ok, ans = kind === 'a';
+  const W = 1654, H = 2339, M = 100, TOP = 190, END = H - 90, F = "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif";
+  // 1) 쪽 나누기 — 문제지는 틀린 문항마다 새 쪽(풀이 자리), 정답은 이어 붙인다
+  const pages = [];
+  let page, y;
+  const fresh = () => { page = []; pages.push(page); y = TOP; };
+  const headH = 84;
+  if (ans) fresh();
+  nos.forEach(no => {
+    const hs = e.q[no], it = (x.문항 || []).find(q => Number(q.번호) === no) || {};
+    const title = { t: `${no}번`, s: [it.단원, it.난이도 ? `난이도 ${it.난이도}` : ''].filter(Boolean).join(' · ') };
+    if (ans) {
+      if (y + headH + hs[3] > END && y > TOP) fresh();
+      page.push(Object.assign({ y }, title)); y += headH;
+      page.push({ y, src: `${no}-a` }); y += hs[3] + 44;
+      return;
+    }
+    const groups = [[]];   // 문제마다 풀이 자리를 적어도 140px 남긴다
+    let used = headH;
+    hs.slice(0, 3).forEach((h, i) => {
+      if (groups[groups.length - 1].length && used + h + 140 > END - TOP) { groups.push([]); used = headH; }
+      groups[groups.length - 1].push([i + 1, h]); used += h + 140;
+    });
+    groups.forEach((g, gi) => {
+      fresh();
+      page.push(Object.assign({ y }, title, gi ? { t: `${no}번 (이어서)` } : {})); y += headH;
+      const gap = (END - y - g.reduce((s, p) => s + p[1], 0)) / g.length;
+      g.forEach(([i, h]) => { page.push({ y: Math.round(y), src: `${no}-${i}` }); y += h + gap; });
+    });
+  });
+  // 2) 그려서 JPEG로
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), out = [];
+  const fit = (s, max) => { if (c.measureText(s).width <= max) return s; while (s && c.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; };
+  for (let i = 0; i < pages.length; i++) {
+    say(`만드는 중… ${i + 1} / ${pages.length}쪽`);
+    const ims = await Promise.all(pages[i].map(p => (p.src ? simImage(`${SIM_URL}${e.d}/${p.src}.png`) : null)));
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = '#1E5450'; c.font = `700 34px ${F}`; c.textAlign = 'left';
+    c.fillText(ans ? '하이스트 오답 유사문제 · 정답과 풀이' : '하이스트 오답 유사문제', M, 98);
+    c.fillStyle = '#27302F'; c.textAlign = 'right'; c.font = `700 32px ${F}`; c.fillText(x._이름 || '', W - M, 98);
+    c.fillStyle = '#68736F'; c.textAlign = 'left'; c.font = `26px ${F}`; c.fillText(fit(`${x.구분 ? `[${x.구분}] ` : ''}${x.시험이름 || ''}`, W - M * 2), M, 140);
+    c.fillStyle = '#1E5450'; c.fillRect(M, 158, W - M * 2, 3);
+    pages[i].forEach((p, k) => {
+      if (ims[k]) { c.drawImage(ims[k], M, p.y); return; }
+      c.fillStyle = '#E3F0EE'; c.fillRect(M, p.y, W - M * 2, 58);
+      c.fillStyle = '#1E5450'; c.textAlign = 'left'; c.font = `700 32px ${F}`; c.fillText(p.t, M + 18, p.y + 41);
+      const tw = c.measureText(p.t).width; c.font = `26px ${F}`; c.fillText(fit(p.s, W - M * 2 - tw - 60), M + 38 + tw, p.y + 40);
+    });
+    c.fillStyle = '#68736F'; c.textAlign = 'center'; c.font = `24px ${F}`; c.fillText(`${i + 1} / ${pages.length}`, W / 2, H - 42);
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .85));
+    if (!blob) throw new Error('이 기기에서 PDF를 만들지 못했습니다');
+    out.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  cv.width = cv.height = 0;
+  const name = `${x._이름 || '하이스트'} ${String(x.시험이름 || '업다운').replace(/[\\/:*?"<>|]/g, ' ')} ${ans ? '유사문제 정답·풀이' : '오답 유사문제'}.pdf`;
+  return { file: new File([simPdf(out, W, H)], name, { type: 'application/pdf' }), name, n: out.length };
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest && ev.target.closest('[data-sim]');
+  if (!b) return;
+  const box = b.closest('.uds-sim'), out = box.querySelector('.uds-sim-out'), all = box.querySelectorAll('[data-sim]');
+  all.forEach(t => { t.disabled = true; });
+  out.textContent = '만드는 중…';
+  try {
+    const r = await simMake(b.dataset.simId, b.dataset.sim, t => { out.textContent = t; });
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const phone = ios || /Android/.test(ua);
+    const url = URL.createObjectURL(r.file);
+    out.innerHTML = `<b>${udsEsc(r.name)}</b> (${r.n}쪽) `;
+    const a = document.createElement('a');
+    a.href = url; a.download = r.name; a.textContent = '저장하기'; a.className = 'uds-sim-go';
+    let share = false;
+    try { share = phone && !!navigator.canShare && navigator.canShare({ files: [r.file] }); } catch (e) {}
+    if (share) {
+      const s = document.createElement('button');
+      s.type = 'button'; s.className = 'uds-sim-go'; s.textContent = '저장·인쇄·보내기';
+      s.addEventListener('click', () => navigator.share({ files: [r.file] }).catch(() => {}));
+      out.append(s, ' ');
+    }
+    if (!(ios && share)) out.append(a);
+    if (!phone) a.click();   // PC는 바로 내려받는다. 휴대폰은 단추를 한 번 더 눌러야 막히지 않는다
+    if (/KAKAOTALK/i.test(ua)) out.insertAdjacentHTML('beforeend', '<br>카카오톡 안에서는 저장이 안 될 수 있습니다. 안 되면 화면의 메뉴에서 [다른 브라우저로 열기]를 눌러 주세요.');
+  } catch (err) {
+    out.textContent = `만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. (${(err && err.message) || err})`;
+  }
+  all.forEach(t => { t.disabled = false; });
+});
 function udsSheetHtml(r) {
+  (r.시험 || []).forEach(x => { if (x.시험ID) SIM_PAPERS[x.시험ID] = Object.assign({ _이름: r.이름 || '' }, x); });
+  setTimeout(simFill, 0);
   const [y, m] = String(r.회차 || '').split('-');
   const d = String(r.결정 || '').trim();
   const decide = d ? `<div class="uds-decide">반 결정 · <b>${udsEsc(d === '상향' ? '상향 (윗반으로)' : d === '하향' ? '하향 (아랫반으로)' : d === '유지' ? '유지 (지금 반 그대로)' : d)}</b></div>` : '';
@@ -10061,10 +10242,10 @@ $('aiSearch').addEventListener('input', e => { aiState.q = e.target.value; rende
 
 // ── 탭 ────────────────────────────────────────────────
 // 주소 끝(#home, #requests, #class, #eval, #updown, #counsel)에 현재 탭을 남겨, 새로고침해도 같은 탭이 열린다.
-const TABS = ['home', 'requests', 'class', 'eval', 'prog', 'observe', 'counsel', 'report', 'ai', 'meeting', 'reports', 'students', 'links', 'perm', 'setup', 'assign', 'place', 'books', 'orders', 'updown', 'week', 'hwplan', 'hwcare', 'special'];
+const TABS = ['home', 'requests', 'class', 'eval', 'prog', 'observe', 'counsel', 'report', 'ai', 'meeting', 'reports', 'students', 'links', 'perm', 'setup', 'assign', 'place', 'books', 'orders', 'updown', 'week', 'hwplan', 'hwcare', 'special', 'grading'];
 // 역할로 볼 수 있는 탭. 앱에서 열었을 때만 막는다(파일로 열면 다 보인다).
 // 학부모 링크(links)는 원장·관리자(설정 권한)만
-const TAB_PERM = { home: '전달', requests: '상담', class: '수업기록', eval: '평가', prog: '진도', observe: '관찰', counsel: '상담', report: '전달', ai: '종합평가', meeting: '종합평가', reports: '종합평가', setup: '반설정', assign: '반설정', place: '반설정', students: '반설정', links: '설정', perm: '종합평가', books: '교재설정', orders: '교재주문', updown: '종합평가', week: '종합평가', hwplan: '종합평가', hwcare: '수업기록', special: '전달' };
+const TAB_PERM = { home: '전달', requests: '상담', class: '수업기록', eval: '평가', prog: '진도', observe: '관찰', counsel: '상담', report: '전달', ai: '종합평가', meeting: '종합평가', reports: '종합평가', setup: '반설정', assign: '반설정', place: '반설정', students: '반설정', links: '설정', perm: '종합평가', books: '교재설정', orders: '교재주문', updown: '종합평가', week: '종합평가', hwplan: '종합평가', hwcare: '수업기록', special: '전달', grading: '교재주문' };
 // 반 설정은 원장·관리자(설정 권한), 교재 설정·종합평가는 원장 전용. 로그인한 역할로 정한다.
 // 쓰기 권한 (2026-10-21 원장님: 보기와 쓰기를 나눴다). 화면 단추는 '쓸 수 있는지'로 정한다
 const canWrite = k => !inApp() || !!(ME && ME.쓰기 && ME.쓰기[k] === true);
@@ -10092,7 +10273,7 @@ const canOrders = () => canWrite('교재주문');
 // 분석 보기·관찰 필요·상담 일지·주간 진도·종합평가·회의는 원장만(종합평가 권한).
 const SUB_PERM = {
   setup: '반설정', assign: '반설정', place: '반설정', students: '반설정',
-  books: '교재설정', orders: '교재주문', links: '설정', requests: '설정',
+  books: '교재설정', orders: '교재주문', grading: '교재주문', links: '설정', requests: '설정',
   perm: '종합평가', analysis: '종합평가', week: '종합평가', observe: '종합평가',
   counsel: '종합평가', updown: '종합평가', meeting: '종합평가', reports: '종합평가', hwplan: '종합평가', hwspecial: '종합평가',
 };
@@ -10112,7 +10293,8 @@ function renderOfficeTab() {
   // 선생님이 고른 다음 교재 중 원장 확정 전 (원장님만, 2026-11-25)
   const nextWait = boss && subs.includes('books') && canNextBook()
     ? (DATA.반교재 || []).filter(r => String(r.다음교재제안 || '').trim()).length : 0;
-  const total = fresh + nextWait;
+  const grWait = subs.includes('grading') ? grWaiting().length : 0;   // 선정을 기다리는 학원채점 신청
+  const total = fresh + nextWait + grWait;
   other.hidden = true;
   tab.hidden = !subs.length;
   tab.setAttribute('aria-selected', state.office);
@@ -10124,8 +10306,9 @@ function renderOfficeTab() {
   const groups = OFFICE_GROUPS.map(([g, list]) => [g, list.filter(([s]) => subs.includes(s))]).filter(([, list]) => list.length);
   const cur = groups.find(([, list]) => list.some(([s]) => s === officeSub)) || groups[0];
   const withNew = (s, label) => s === 'reports' && fresh ? `${label} · 새 ${fresh}`
-    : s === 'books' && nextWait ? `${label} · 확정 전 ${nextWait}` : label;
-  const groupNew = g => g === '회의' ? fresh : g === '설정' ? nextWait : 0;
+    : s === 'books' && nextWait ? `${label} · 확정 전 ${nextWait}`
+    : s === 'grading' && grWait ? `${label} · 새 ${grWait}` : label;
+  const groupNew = g => g === '회의' ? fresh : g === '설정' ? nextWait : g === '관리' ? grWait : 0;
   $('officeGroups').innerHTML = groups.map(([g, list]) => btn(list[0][0], groupNew(g) ? `${g} · 새 ${groupNew(g)}` : g, g === cur[0])).join('');
   $('officeSubs').innerHTML = cur[1].map(([s, label]) => btn(s, withNew(s, label), s === officeSub)).join('');
 }
@@ -10180,6 +10363,8 @@ function showTab(tab, fromNav) {
     if (state.tab === 'orders') renderOrders();
     if (state.tab === 'week') renderWeek();
     if (state.tab === 'hwplan' || state.tab === 'hwcare') renderHwPlan();
+    if (state.tab === 'grading') { renderGrading(); loadGrading(); }
+    if (state.tab === 'hwcare') renderGradingMini();
     if (state.tab === 'special') loadSpecial();
     if (state.tab === 'updown') renderUpdown();
   }
@@ -10189,6 +10374,83 @@ function showTab(tab, fromNav) {
   if (b) showTab(b.dataset.tab, true);
 }));
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1), true));
+
+// ── 학원채점 (2026-12-24 원장님) ─────────────────────────
+// 학부모 앱에서 달마다 신청(parent/Grading.js) → 원장님·데스크가 10명 이내로 선정(teacher/Grading.js).
+// 선생님은 [과제 관리] 탭 맨 위에서 이번 달 학원채점 학생을 본다.
+const GR_CAP = 10;
+const GR_NAME = { 신청: '선정 전', 선정: '선정', 미선정: '미선정', 종료: '가정채점으로 변경', 취소: '학부모 취소' };
+let grMonthSel = '';
+const grThis = () => ymd(new Date()).slice(0, 7);
+const grLabel = m => `${Number(String(m).slice(0, 4))}년 ${Number(String(m).slice(5, 7))}월`;
+const grRows = () => { const out = outIds(); return (DATA.학원채점신청 || []).filter(r => !out.has(r.학생ID)); };
+const grWaiting = () => grRows().filter(r => r.상태 === '신청' && r.달 >= grThis());
+// 반 이름 (요일 시간) — 같은 시간에 몰리지 않게 보고 고르라고
+const grClasses = r => {
+  const s = DATA.학생.find(x => x.학생ID === r.학생ID);
+  const list = classIds(s && s.반ID).map(id => DATA.반.find(c => c.반ID === id)).filter(Boolean);
+  return list.length ? list.map(c => `${c.반이름}${c.요일 || c.시간 ? ` (${[c.요일, c.시간].filter(Boolean).join(' ')})` : ''}`).join(' · ') : r.반이름;
+};
+async function loadGrading() {
+  if (!inApp() || !ME) return;
+  try {
+    DATA.학원채점신청 = await server('gradingList', ME.token);
+    renderOfficeTab();
+    if (state.tab === 'grading') renderGrading();
+  } catch (err) { toast(`학원채점 명단을 새로 받지 못했습니다: ${String((err && err.message) || err)}`); }
+}
+function renderGrading() {
+  const rows = grRows();
+  const months = [...new Set(rows.map(r => r.달).concat(grThis() < '2027-01' ? '2027-01' : grThis()))].sort();
+  if (!months.includes(grMonthSel)) {
+    const w = grWaiting().map(r => r.달).sort();
+    grMonthSel = w[0] || (months.includes(grThis()) ? grThis() : months[0]);
+  }
+  const order = ['신청', '선정', '미선정', '종료', '취소'];
+  const list = rows.filter(r => r.달 === grMonthSel)
+    .sort((a, b) => order.indexOf(a.상태) - order.indexOf(b.상태) || String(a.신청일시).localeCompare(String(b.신청일시)));
+  const n = st => list.filter(r => r.상태 === st).length;
+  const btn = (r, st, label, cls) => `<button type="button" class="btn small${cls || ''}" data-gr-id="${esc(r.신청ID)}" data-gr-to="${st}">${label}</button>`;
+  const acts = r => !canOrders() || r.상태 === '취소' ? ''
+    : r.상태 === '신청' ? btn(r, '선정', '선정', ' primary') + btn(r, '미선정', '미선정')
+    : r.상태 === '선정' ? btn(r, '종료', '가정채점으로 변경') + btn(r, '신청', '되돌리기') : btn(r, '신청', '되돌리기');
+  $('gradingBody').innerHTML = `
+    <p class="notice">학부모 앱에서 신청한 초5 이하 학생입니다. 달마다 ${GR_CAP}명까지 선정합니다. [선정]·[미선정]을 누르면 학부모 앱에 결과가 바로 보입니다.</p>
+    <div class="seg filter" role="group" aria-label="달 고르기">${months.map(m => `<button type="button" data-gr-month="${m}" aria-pressed="${m === grMonthSel}">${grLabel(m)}</button>`).join('')}</div>
+    <section class="card">
+      <div class="card-head"><h3>${grLabel(grMonthSel)} 학원채점<span class="count">선정 ${n('선정')}/${GR_CAP}명 · 선정 전 ${n('신청')}명</span></h3></div>
+      ${list.length ? list.map(r => `<div class="gr-item"><div>
+          <b>${esc(r.학생이름)}</b> <span class="tag">${GR_NAME[r.상태] || esc(r.상태)}</span>
+          <small>${esc(grClasses(r))}</small>
+          <small>20분 전 등원 <span class="${r.등원 === '어려움' ? 'gr-hard' : ''}">${esc(r.등원)}</span>${r.학부모연락처 ? ` · ${esc(r.학부모연락처)}` : ''} · ${esc(r.신청일시)} 신청</small>
+          ${r.메모 ? `<small>전할 말: ${esc(r.메모)}</small>` : ''}
+          ${r.처리자 ? `<small>${esc(r.처리일시)} · ${esc(r.처리자)}</small>` : ''}
+        </div><div class="gr-act">${acts(r)}</div></div>`).join('') : '<p class="hint">이 달 신청이 아직 없습니다.</p>'}
+    </section>`;
+}
+function renderGradingMini() {
+  const list = grRows().filter(r => r.달 === grThis() && r.상태 === '선정');
+  $('gradingMini').innerHTML = list.length ? `<section class="card">
+    <div class="card-head"><h3>이번 달 학원채점 학생<span class="count">${list.length}명 · 수업 20분 전 등원</span></h3></div>
+    ${list.map(r => `<div class="gr-item"><div><b>${esc(r.학생이름)}</b><small>${esc(grClasses(r))}${r.등원 === '어려움' ? ' · <span class="gr-hard">20분 전 등원 어려움</span>' : ''}</small></div></div>`).join('')}
+  </section>` : '';
+}
+$('view-grading').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.grMonth) { grMonthSel = b.dataset.grMonth; renderGrading(); return; }
+  const to = b.dataset.grTo, r = to && (DATA.학원채점신청 || []).find(x => x.신청ID === b.dataset.grId);
+  if (!r) return;
+  const ask = { 선정: '선정할까요? 학부모 앱에 바로 보입니다.', 미선정: '미선정으로 할까요? 학부모 앱에 바로 보입니다.',
+    종료: '가정채점으로 바꿀까요? 이 달은 채점과 과제를 모두 가정에서 하게 됩니다.', 신청: '선정 전으로 되돌릴까요?' }[to];
+  if (!confirm(`${r.학생이름} 학생을 ${ask}`)) return;
+  b.disabled = true; busy(true);
+  try {
+    DATA.학원채점신청 = await server('gradingSet', ME.token, r.신청ID, to);
+    toast(`${r.학생이름} 학생: ${GR_NAME[to]}`);
+  } catch (err) { toast(String((err && err.message) || err)); }
+  finally { busy(false); renderGrading(); renderOfficeTab(); }
+});
 
 // ── 특강 신청 현황 (2026-11-18 원장님) ─────────────────────
 // 학부모 앱 [특강] 탭에서 신청한 것을 시트 '특강신청'에서 읽어 반별·학생별로 보여 준다.
